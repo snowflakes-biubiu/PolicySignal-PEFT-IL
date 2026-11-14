@@ -1,0 +1,68 @@
+{
+  "exp_id": "G3SSL_polish_chinese_roberta_large_n1200",
+  "stage": "G3-SSL",
+  "regime": "ssl_co_polish",
+  "model_id": "chinese_roberta_large",
+  "model_label": "编码器全参 (0.33B)",
+  "model": "/root/autodl-tmp/ms/chinese-roberta-wwm-ext-large",
+  "runner": "encoder",
+  "task": "task2_level2",
+  "per_class": 1200,
+  "train_samples": 4800,
+  "val_samples": 400,
+  "gold_samples": 1200,
+  "silver_weight": 0.5,
+  "lora_r": 0,
+  "lora_alpha": 0,
+  "precision": "bf16",
+  "trainable_params": 325526532,
+  "total_params": 325526532,
+  "train_time_sec": 268.71,
+  "peak_train_vram_gb": 10.778,
+  "eval_time_sec": 1.56,
+  "infer_samples_per_sec": 255.66,
+  "peak_eval_vram_gb": 6.761,
+  "eval_truncated_count": 0,
+  "accuracy": 0.865,
+  "macro_f1": 0.8648,
+  "cohen_kappa": 0.82,
+  "train_loss": 0.1358,
+  "global_step": 1950,
+  "labels": [
+    "B",
+    "Y",
+    "C",
+    "G"
+  ],
+  "metrics_detail": {
+    "accuracy": 0.865,
+    "cohen_kappa": 0.82,
+    "macro_f1": 0.8647824145278605,
+    "per_class": {
+      "B": {
+        "precision": 0.9313725490196079,
+        "recall": 0.95,
+        "f1": 0.9405940594059405
+      },
+      "Y": {
+        "precision": 0.8913043478260869,
+        "recall": 0.82,
+        "f1": 0.8541666666666666
+      },
+      "C": {
+        "precision": 0.8301886792452831,
+        "recall": 0.88,
+        "f1": 0.8543689320388349
+      },
+      "G": {
+        "precision": 0.81,
+        "recall": 0.81,
+        "f1": 0.81
+      }
+    }
+  },
+  "seed": 42,
+  "data_sha": "fc41f3245df66e3c",
+  "fingerprint": "eedeccef925dff4a",
+  "finished_at": "20261114-232521"
+}

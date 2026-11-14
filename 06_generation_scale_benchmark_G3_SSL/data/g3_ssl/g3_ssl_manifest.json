@@ -1,0 +1,64 @@
+{
+  "version": "1.0",
+  "stage": "G3-SSL",
+  "task": "task2_level2",
+  "seed": 42,
+  "pool_meta": {
+    "corpus": "/root/autodl-tmp/capc_corpus/pool_16k.parquet",
+    "excluded_docs": 0,
+    "excluded_rows": 0,
+    "pool_size": 16000
+  },
+  "agree_total": 11812,
+  "pool_stats": {
+    "B": {
+      "total_agreed_filtered": 3055,
+      "high_conf": 2803,
+      "mid_conf": 252
+    },
+    "Y": {
+      "total_agreed_filtered": 4502,
+      "high_conf": 4065,
+      "mid_conf": 437
+    },
+    "C": {
+      "total_agreed_filtered": 2305,
+      "high_conf": 2052,
+      "mid_conf": 253
+    },
+    "G": {
+      "total_agreed_filtered": 1063,
+      "high_conf": 862,
+      "mid_conf": 201
+    }
+  },
+  "splits": [
+    {
+      "task": "task2_level2",
+      "per_class": 500,
+      "total": 2000,
+      "gold_count": 1200,
+      "pseudo_count": 800,
+      "file": "06_generation_scale_benchmark_G3_SSL/data/g3_ssl/task2_level2/train_per_class_500.jsonl",
+      "sha256": "8733c0e220860f72"
+    },
+    {
+      "task": "task2_level2",
+      "per_class": 800,
+      "total": 3200,
+      "gold_count": 1200,
+      "pseudo_count": 2000,
+      "file": "06_generation_scale_benchmark_G3_SSL/data/g3_ssl/task2_level2/train_per_class_800.jsonl",
+      "sha256": "12111a610cd09cf2"
+    },
+    {
+      "task": "task2_level2",
+      "per_class": 1200,
+      "total": 4800,
+      "gold_count": 1200,
+      "pseudo_count": 3600,
+      "file": "06_generation_scale_benchmark_G3_SSL/data/g3_ssl/task2_level2/train_per_class_1200.jsonl",
+      "sha256": "fc41f3245df66e3c"
+    }
+  ]
+}
