@@ -1,0 +1,58 @@
+{
+  "exp_id": "G4_1_qwen3_4b_bf16_r8_g3_n200_s2025",
+  "stage": "G4",
+  "substage": "G4-1",
+  "reasoning_mode": "standard",
+  "model_id": "qwen3_4b_bf16_r8",
+  "model_label": "中尺寸主力 (4B r8)",
+  "model": "/root/autodl-tmp/ms/Qwen3-4B",
+  "runner": "peft",
+  "task": "task1_level1",
+  "data_source": "g3",
+  "per_class": 200,
+  "polish": false,
+  "seed": 2025,
+  "train_samples": 600,
+  "val_samples": 300,
+  "train_time_sec": 353.42,
+  "peak_train_vram_gb": 15.204,
+  "eval_time_sec": 17.86,
+  "infer_samples_per_sec": 16.79,
+  "peak_eval_vram_gb": 15.996,
+  "eval_truncated_count": 3,
+  "accuracy": 0.9567,
+  "macro_f1": 0.9566,
+  "cohen_kappa": 0.935,
+  "train_loss": 0.425,
+  "labels": [
+    "W",
+    "R",
+    "N"
+  ],
+  "metrics_detail": {
+    "accuracy": 0.9566666666666667,
+    "cohen_kappa": 0.9349999999999998,
+    "macro_f1": 0.9566491662291557,
+    "per_class": {
+      "W": {
+        "precision": 0.9494949494949495,
+        "recall": 0.94,
+        "f1": 0.9447236180904524
+      },
+      "R": {
+        "precision": 0.97,
+        "recall": 0.97,
+        "f1": 0.97
+      },
+      "N": {
+        "precision": 0.9504950495049505,
+        "recall": 0.96,
+        "f1": 0.9552238805970149
+      }
+    }
+  },
+  "data_sha": "c672536a6881de6a",
+  "fingerprint": "d19f5cafd08693c1",
+  "source": "run",
+  "finished_at": "20261115-103113"
+}

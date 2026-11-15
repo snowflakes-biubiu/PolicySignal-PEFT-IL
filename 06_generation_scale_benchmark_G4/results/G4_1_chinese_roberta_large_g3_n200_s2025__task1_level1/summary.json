@@ -1,0 +1,58 @@
+{
+  "exp_id": "G4_1_chinese_roberta_large_g3_n200_s2025",
+  "stage": "G4",
+  "substage": "G4-1",
+  "reasoning_mode": "standard",
+  "model_id": "chinese_roberta_large",
+  "model_label": "编码器全参 (0.33B)",
+  "model": "/root/autodl-tmp/ms/chinese-roberta-wwm-ext-large",
+  "runner": "encoder",
+  "task": "task1_level1",
+  "data_source": "g3",
+  "per_class": 200,
+  "polish": false,
+  "seed": 2025,
+  "train_samples": 600,
+  "val_samples": 300,
+  "train_time_sec": 31.66,
+  "peak_train_vram_gb": 8.353,
+  "eval_time_sec": 1.23,
+  "infer_samples_per_sec": 243.02,
+  "peak_eval_vram_gb": 8.353,
+  "eval_truncated_count": 0,
+  "accuracy": 0.96,
+  "macro_f1": 0.9601,
+  "cohen_kappa": 0.94,
+  "train_loss": 0.2975,
+  "labels": [
+    "W",
+    "R",
+    "N"
+  ],
+  "metrics_detail": {
+    "accuracy": 0.96,
+    "cohen_kappa": 0.94,
+    "macro_f1": 0.96009050594534,
+    "per_class": {
+      "W": {
+        "precision": 0.9326923076923077,
+        "recall": 0.97,
+        "f1": 0.9509803921568627
+      },
+      "R": {
+        "precision": 0.9696969696969697,
+        "recall": 0.96,
+        "f1": 0.964824120603015
+      },
+      "N": {
+        "precision": 0.979381443298969,
+        "recall": 0.95,
+        "f1": 0.9644670050761421
+      }
+    }
+  },
+  "data_sha": "c672536a6881de6a",
+  "fingerprint": "e7e3f36a6c275532",
+  "source": "run",
+  "finished_at": "20261115-103808"
+}
