@@ -1,53 +1,53 @@
-# 06 G4：稳定性复现与推理增强（占位）
+# 06 G4：多种子稳定性检验 (G4-1) 与政令语气推理增强 (G4-2)
 
-> 状态：**未开始设计，暂不放代码**。等 G3 跑完、确定「最优 (模型, 每类样本量)」并收到
-> G4 的设计参考后，再补 `configs/` 与 `scripts/`，避免半成品。
+本目录承载第 06 期收官阶段实验：
+- **G4-1（三随机种子稳定性检验）**：在锁定的最优样本量档位上跑 `seeds = [13, 42, 2025]`（其中 `seed=42` 自动复用 G3 或 G3-SSL 已有结果，仅需补训 `seed=13` 与 `2025`），输出论文表格所需的 `Mean ± Std`（Acc / Macro-F1 / Kappa / 瓶颈类 F1）。
+- **G4-2（Level-2 政令语气与受限思维链推理增强）**：针对 Level-2 的 `C/G/Y` 隐含语气边界，对比两种推理增强策略：
+  1. `cue_prompt`：政令赋权(B)/问责施压(Y)/试点弹性(C)/宏观倡导(G)四维信号词显式扫描提示 + 单 Token 受限解码；
+  2. `think_cot`：启用 Qwen3 原生 `enable_thinking=True`，在训练期监督 `<think>政令要素短理由</think>\n{label}`，评估期先贪婪生成 `<think>...</think>` 推理链再对候选标签做精确受限概率预测（100% 合法标签 + 保留显式推理链）。
 
-## 目录命名约定
+---
 
-与 `06_generation_scale_benchmark_G1_G2`、`06_generation_scale_benchmark_G3` 保持一致：
+## 1. 等 G3-SSL 跑完后如何修改关键参数（二选一）
 
+### 方式 A：修改 `configs/g4_matrix.json` 第 17–24 行
+打开 `06_generation_scale_benchmark_G4/configs/g4_matrix.json`，直接修改 `best_from_g3.task2_level2`：
+```json
+    "task2_level2": {
+      "data_source": "g3_ssl",
+      "per_class": 800,
+      "silver_weight": 0.5,
+      "polish": true,
+      "primary_model": "qwen3_4b_bf16_r8",
+      "compare_models": [
+        "qwen3_4b_bf16_r8",
+        "chinese_roberta_large"
+      ]
+    }
 ```
-06_generation_scale_benchmark_G1_G2/   # 已完成
-06_generation_scale_benchmark_G3/      # 代码与数据已就绪，待训练
-06_generation_scale_benchmark_G4/      # 本目录，仅占位
+- 若 G3-SSL 胜出：设 `"data_source": "g3_ssl"`，`"per_class"` 填胜出档位（`500` / `800` / `1200`），若 `ssl_co_polish` 优于 `ssl_co_mix` 则设 `"polish": true`。
+- 若原 G3 的 `500/类` 仍最优：保持默认的 `"data_source": "g3"`, `"per_class": 500`, `"polish": false` 即可，无需改动。
+
+### 方式 B：不改文件，直接用命令行参数覆盖
+`run_g4.py` 原生支持 `--l2-source`、`--l2-per-class`、`--l2-polish` / `--no-l2-polish`：
+```bash
+# 示例：直接指定使用 G3-SSL 的 800/类 + 金标准精调策略运行 G4
+python 06_generation_scale_benchmark_G4/scripts/run_g4.py --mode plan \
+  --l2-source g3_ssl --l2-per-class 800 --l2-polish
 ```
 
-未来补齐时沿用同一结构：
+---
 
+## 2. AutoDL 云端运行指令（仓库根目录 `/root/CAPC-CG-Project-06`）
+
+```bash
+# 1) 静态与逻辑自检
+python 06_generation_scale_benchmark_G4/scripts/validation/selfcheck_g4.py
+
+# 2) 预览实验排期（自动标出可复用的 seed=42 单元）
+python 06_generation_scale_benchmark_G4/scripts/run_g4.py --mode plan
+
+# 3) 后台运行 G4-1 + G4-2 全量实验并生成 g4_report.md
+nohup python 06_generation_scale_benchmark_G4/scripts/run_g4.py --mode all \
+  > 06_generation_scale_benchmark_G4/logs/run_g4.log 2>&1 &
 ```
-06_generation_scale_benchmark_G4/
-├── README.md
-├── configs/g4_matrix.json
-├── data/                 # 理由增强数据（G4-2）
-├── scripts/              # 复用 G1_G2 的公共实现
-├── results/
-└── logs/
-assets/06_generation_scale_benchmark_G4/   # 模型/中间产物（不入库）
-```
-
-## 预留的实验设计（来自实验设计表）
-
-| 编号 | 内容 | 依赖 |
-|---|---|---|
-| G4-1 | 对 G3 最优的 (模型, 每类样本量) 跑 seed 13 / 42 / 2025，报均值±标准差 | G3 结果与最优档位 |
-| G4-2 | `thinking=True` + 强模型生成的「受众/语气」短理由，检验能否突破 92% | 理由生成方案 + 生成式评估改造 |
-
-G4-2 的训练/评估与现有单 token 打分不同：需要在标签前生成理由，并在评估时解析生成的标签，
-属于生成式流程，需单独设计（不能直接复用 G1–G3 的 `evaluate_label_scores`）。
-
-## 启动前需要确认的事
-
-1. G3 报告（`06_generation_scale_benchmark_G3/results/g3_scaling_report.md`）给出的 L1/L2 最优档位；
-2. G4-2 的理由来源（强模型名称、API、成本上限）与标注格式；
-3. 是否接受生成式评估带来的额外推理成本与时延。
-
-## G3 已给出的推荐（2026-11-14）
-
-| 任务 | 推荐档位 | G3 Acc | 说明 |
-|---|---|---:|---|
-| L1 | Qwen3-4B r8，200/类（纯金 600 条） | 0.9667 | 银标 400/600/1000 均未超过，纯金最省 |
-| L2 | Qwen3-4B r8，500/类（金 1200 + 银 800） | 0.8825 | G3 全局最高；1200/类回落到 0.8725 |
-
-seed=42 的这两个点已在 G3 跑完（`G3_qwen3_4b_bf16_r8_n200__task1_level1` 与
-`..._n500__task2_level2`），G4-1 可直接复用，只需补 seed 13 / 2025。

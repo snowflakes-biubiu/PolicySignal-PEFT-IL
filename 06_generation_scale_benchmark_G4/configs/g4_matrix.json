@@ -1,0 +1,102 @@
+{
+  "version": "1.0",
+  "phase": "06_generation_scale_benchmark_G4",
+  "stage": "G4",
+  "title": "G4 多种子稳定性检验 (G4-1) 与 Level-2 政策语气推理增强 (G4-2)",
+  " comment_best_from_g3": "=== G3-SSL 跑完后只需修改下方 task2_level2 的 data_source / per_class / polish ===",
+  "best_from_g3": {
+    "task1_level1": {
+      "data_source": "g3",
+      "per_class": 200,
+      "silver_weight": 1.0,
+      "polish": false,
+      "primary_model": "qwen3_4b_bf16_r8",
+      "compare_models": [
+        "qwen3_4b_bf16_r8",
+        "qwen3_1.7b_bf16_r8",
+        "chinese_roberta_large"
+      ]
+    },
+    "task2_level2": {
+      "data_source": "g3",
+      "per_class": 500,
+      "silver_weight": 0.5,
+      "polish": false,
+      "primary_model": "qwen3_4b_bf16_r8",
+      "compare_models": [
+        "qwen3_4b_bf16_r8",
+        "chinese_roberta_large"
+      ]
+    }
+  },
+  "seeds": [13, 42, 2025],
+  "epochs": 3,
+  "polish_epochs": 1,
+  "polish_lr_factor": 0.2,
+  "lora_r": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.05,
+  "target_scope": "attn_mlp",
+  "warmup_ratio": 0.05,
+  "g4_2_reasoning": {
+    "task": "task2_level2",
+    "seed": 42,
+    "model_id": "qwen3_4b_bf16_r8",
+    "max_think_tokens": 96,
+    "modes": [
+      {
+        "id": "cue_prompt",
+        "label": "政令要素显式提示增强 (Cue-Prompt)",
+        "enable_thinking": false,
+        "use_cot_target": false
+      },
+      {
+        "id": "think_cot",
+        "label": "受限思维链短理由微调 (<think>+Label)",
+        "enable_thinking": true,
+        "use_cot_target": true
+      }
+    ]
+  },
+  "models": [
+    {
+      "id": "chinese_roberta_large",
+      "label": "编码器全参 (0.33B)",
+      "runner": "encoder",
+      "model": "hfl/chinese-roberta-wwm-ext-large",
+      "precision": "bf16",
+      "lr": 0.00002,
+      "batch_size": 8,
+      "grad_accum": 1,
+      "eval_batch_size": 16,
+      "max_length": 512,
+      "gradient_checkpointing": false
+    },
+    {
+      "id": "qwen3_1.7b_bf16_r8",
+      "label": "轻量主力 (1.7B r8)",
+      "runner": "peft",
+      "model": "Qwen/Qwen3-1.7B",
+      "precision": "bf16",
+      "lr": 0.0002,
+      "batch_size": 4,
+      "grad_accum": 1,
+      "eval_batch_size": 8,
+      "max_length": 768,
+      "gradient_checkpointing": false
+    },
+    {
+      "id": "qwen3_4b_bf16_r8",
+      "label": "中尺寸主力 (4B r8)",
+      "runner": "peft",
+      "model": "Qwen/Qwen3-4B",
+      "precision": "bf16",
+      "lr": 0.0002,
+      "batch_size": 4,
+      "grad_accum": 1,
+      "eval_batch_size": 8,
+      "max_length": 768,
+      "gradient_checkpointing": true
+    }
+  ]
+}
