@@ -267,7 +267,8 @@
       "precision": "bf16",
       "eval_batch_size": 8,
       "max_length": 768,
-      "gradient_checkpointing": false
+      "gradient_checkpointing": true,
+      "note": "R-Drop 双前向需要梯度检查点；未开时 1.7B 的 cand_margin_rdrop 单元 OOM"
     },
     {
       "id": "qwen3_4b",
