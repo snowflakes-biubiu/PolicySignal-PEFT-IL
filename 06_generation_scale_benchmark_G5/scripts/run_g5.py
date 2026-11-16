@@ -104,30 +104,32 @@ def resolve_task_dataset(cfg: dict[str, Any], task: str, data_tag: str = "primar
     return spec.get(data_tag, spec["primary"])
 
 
-def pick_best_config_for_task(task: str) -> dict[str, str]:
-    """从 G5-1 / G5-2 已跑完的结果中自动挑选每个模型家族的最优 (prompt_mode, loss_mode, hp_id, data_tag)。"""
-    default = {
-        "prompt_mode": "p3_struct_focus",
-        "loss_mode": "cand_margin_rdrop",
-        "hp_id": "hp_acl_1e4_bs16",
-        "data_tag": "primary",
-    }
+def pick_best_config_for_task(task: str, model_id: str) -> dict[str, str] | None:
+    """按模型族挑选该任务的最优 (prompt_mode, loss_mode, hp_id, data_tag)。
+
+    只统计同一 model_id 的结果；该族尚无 G5-1/G5-2 结果时返回 None，
+    由调用方跳过并提示，绝不再回退到硬编码默认值（否则 G5-3 会在阶段未完成时锁错配置）。
+    """
     if not G.G5_RESULTS_ROOT.is_dir():
-        return default
+        return None
     best_score = -1.0
-    best = dict(default)
+    best: dict[str, str] | None = None
+    bottleneck = "G" if task == "task2_level2" else "W"
     for sp in G.G5_RESULTS_ROOT.glob(f"G5_[12]_*{task}/summary.json"):
         d = G.read_json(sp)
-        if "qwen3_4b" in d.get("model_id", ""):
-            score = float(d.get("macro_f1", 0.0)) + 0.01 * float(d.get("accuracy", 0.0))
-            if score > best_score:
-                best_score = score
-                best = {
-                    "prompt_mode": d.get("prompt_mode", default["prompt_mode"]),
-                    "loss_mode": d.get("loss_mode", default["loss_mode"]),
-                    "hp_id": d.get("hp_id", default["hp_id"]),
-                    "data_tag": d.get("data_tag", default["data_tag"]),
-                }
+        if d.get("model_id") != model_id:
+            continue
+        per = d.get("metrics_detail", {}).get("per_class", {})
+        bf1 = float(per.get(bottleneck, {}).get("f1", 0.0))
+        score = bf1 + 0.01 * float(d.get("accuracy", 0.0))
+        if score > best_score:
+            best_score = score
+            best = {
+                "prompt_mode": d.get("prompt_mode", ""),
+                "loss_mode": d.get("loss_mode", ""),
+                "hp_id": d.get("hp_id", ""),
+                "data_tag": d.get("data_tag", "primary"),
+            }
     return best
 
 
@@ -163,9 +165,11 @@ def build_jobs(cfg: dict[str, Any], args: argparse.Namespace) -> list[dict[str, 
                 )
 
     if args.stage in {"all", "g5_2"}:
-        seed = int(cfg["g5_2_hp_data_search"]["seed"])
-        best_l2 = pick_best_config_for_task("task2_level2")
-        for item in cfg["g5_2_hp_data_search"].get("task2_level2", []):
+        g52 = cfg["g5_2_hp_data_search"]
+        seed = int(g52["seed"])
+        fixed_prompt = g52.get("prompt_mode", "p3_struct_focus")
+        fixed_loss = g52.get("loss_mode", "cand_ls")
+        for item in g52.get("task2_level2", []):
             if args.task and "task2_level2" not in args.task:
                 continue
             mid = item["model_id"]
@@ -182,8 +186,8 @@ def build_jobs(cfg: dict[str, Any], args: argparse.Namespace) -> list[dict[str, 
                     "per_class": int(dspec["per_class"]),
                     "silver_weight": float(dspec.get("silver_weight", 1.0)),
                     "data_tag": dtag,
-                    "prompt_mode": item.get("prompt_mode", best_l2["prompt_mode"]),
-                    "loss_mode": item.get("loss_mode", best_l2["loss_mode"]),
+                    "prompt_mode": item.get("prompt_mode", fixed_prompt),
+                    "loss_mode": item.get("loss_mode", fixed_loss),
                     "hp_id": item["hp_id"],
                     "seed": seed,
                 }
@@ -193,11 +197,19 @@ def build_jobs(cfg: dict[str, Any], args: argparse.Namespace) -> list[dict[str, 
         for task in ("task1_level1", "task2_level2"):
             if args.task and task not in args.task:
                 continue
-            best_cfg = pick_best_config_for_task(task)
-            dspec = resolve_task_dataset(cfg, task, best_cfg["data_tag"])
             for mid in ("qwen3_4b", "qwen3_1.7b", "roberta_large"):
                 if args.only and not any(k in mid for k in args.only):
                     continue
+                # 每个模型族单独选优；该族没有 G5-1/G5-2 结果时跳过，不套用其他族的配置。
+                best_cfg = pick_best_config_for_task(task, mid)
+                if best_cfg is None:
+                    print(f"[SKIP] G5-3 {task}/{mid}: 尚无该族 G5-1/G5-2 结果，待阶段完成后再跑")
+                    continue
+                dspec = resolve_task_dataset(cfg, task, best_cfg["data_tag"])
+                print(
+                    f"[PICK] G5-3 {task}/{mid}: {best_cfg['prompt_mode']} + "
+                    f"{best_cfg['loss_mode']} / {best_cfg['hp_id']} / {best_cfg['data_tag']}"
+                )
                 for seed in cfg["seeds"]:
                     jobs.append(
                         {

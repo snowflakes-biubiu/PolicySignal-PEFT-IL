@@ -48,10 +48,10 @@
       "lora_alpha": 16,
       "lora_dropout": 0.05,
       "target_scope": "attn_mlp",
-      "eval_steps_fraction": 0.25,
+      "eval_steps_fraction": 0.5,
       "effective_batch_peft": 4,
       "effective_batch_encoder": 8,
-      "note": "有效 batch 4（PEFT）/ 8（编码器），与 G1-G4 对齐；原 ga=4/2 在 600 条上只有 114 步，L1 实测 0.9133，改回 4 后 450 步为 0.9700"
+      "note": "有效 batch 4（PEFT）/ 8（编码器），与 G1-G4 对齐；原 ga=4/2 在 600 条上只有 114 步，L1 实测 0.9133，改回 4 后 450 步为 0.9700；eval_steps_fraction=0.5（每半 epoch 评估一次，节省约 3 分钟/单元）"
     },
     "hp_gentle_5e5_bs16": {
       "lr_peft": 5e-05,
@@ -67,10 +67,10 @@
       "lora_alpha": 16,
       "lora_dropout": 0.05,
       "target_scope": "attn_mlp",
-      "eval_steps_fraction": 0.25,
+      "eval_steps_fraction": 0.5,
       "effective_batch_peft": 4,
       "effective_batch_encoder": 8,
-      "note": "有效 batch 4（PEFT）/ 8（编码器），与 G1-G4 对齐；原 ga=4/2 在 600 条上只有 114 步，L1 实测 0.9133，改回 4 后 450 步为 0.9700"
+      "note": "有效 batch 4（PEFT）/ 8（编码器），与 G1-G4 对齐；原 ga=4/2 在 600 条上只有 114 步，L1 实测 0.9133，改回 4 后 450 步为 0.9700；eval_steps_fraction=0.5（每半 epoch 评估一次，节省约 3 分钟/单元）"
     },
     "hp_rank16_1e4_bs16": {
       "lr_peft": 0.0001,
@@ -86,10 +86,10 @@
       "lora_alpha": 32,
       "lora_dropout": 0.05,
       "target_scope": "attn_mlp",
-      "eval_steps_fraction": 0.25,
+      "eval_steps_fraction": 0.5,
       "effective_batch_peft": 4,
       "effective_batch_encoder": 8,
-      "note": "有效 batch 4（PEFT）/ 8（编码器），与 G1-G4 对齐；原 ga=4/2 在 600 条上只有 114 步，L1 实测 0.9133，改回 4 后 450 步为 0.9700"
+      "note": "有效 batch 4（PEFT）/ 8（编码器），与 G1-G4 对齐；原 ga=4/2 在 600 条上只有 114 步，L1 实测 0.9133，改回 4 后 450 步为 0.9700；eval_steps_fraction=0.5（每半 epoch 评估一次，节省约 3 分钟/单元）"
     }
   },
   "loss_modes": {
@@ -246,7 +246,10 @@
         "hp_id": "hp_acl_1e4_bs16",
         "data_tag": "g3_r2_500"
       }
-    ]
+    ],
+    "prompt_mode": "p3_struct_focus",
+    "loss_mode": "cand_ls",
+    "note": "固定 p3 + cand_ls（G5-1 L2 的 G-F1 最高且比 margin 省时），只变超参/数据"
   },
   "models": [
     {
