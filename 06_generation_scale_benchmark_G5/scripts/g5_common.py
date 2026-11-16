@@ -419,10 +419,28 @@ class CandidateSubspaceTrainer(Trainer):
 
             rdrop_alpha = float(self.loss_spec.get("rdrop_alpha", 0.0))
             if rdrop_alpha > 0.0 and model.training:
-                outputs2 = model(**inputs)
-                k_logits2, _, _ = self._extract_k_logits_and_targets(
-                    outputs2.get("logits"), labels, need_full_vocab=False
-                )
+                # 第二次前向只保留覆盖各样本真实末位的窗口，避免再生成 [B, L, V] 全词表 logits。
+                attn = inputs.get("attention_mask")
+                if attn is not None:
+                    real_last = attn.sum(dim=1) - 1
+                    max_len = attn.size(1)
+                    keep = max(1, int((max_len - real_last.min()).item()))
+                    inputs2 = {k: v for k, v in inputs.items() if k != "labels"}
+                    outputs2 = model(**inputs2, logits_to_keep=keep)
+                    logits2 = outputs2.get("logits")
+                    cand = torch.tensor(
+                        self.candidate_token_ids, device=logits2.device, dtype=torch.long
+                    )
+                    offset = max_len - keep
+                    idx = (real_last - offset).clamp(min=0, max=keep - 1).long()
+                    k_logits2 = logits2[
+                        torch.arange(logits2.size(0), device=logits2.device), idx
+                    ][:, cand].float()
+                else:
+                    outputs2 = model(**inputs)
+                    k_logits2, _, _ = self._extract_k_logits_and_targets(
+                        outputs2.get("logits"), labels, need_full_vocab=False
+                    )
                 loss_vec2 = self._compute_k_space_loss_vec(k_logits2, k_targets)
                 loss_vec = 0.5 * (loss_vec + loss_vec2)
 
