@@ -290,6 +290,9 @@ def run_worker(args: argparse.Namespace) -> int:
     )
 
     if paths["summary"].is_file() and not args.no_skip_existing:
+        if args.reuse_completed:
+            print(f"[REUSE-COMPLETED] {paths['summary']}（忽略指纹）")
+            return 0
         stored = G.read_json(paths["summary"])
         if stored.get("fingerprint") == fingerprint:
             print(f"[SKIP] {paths['summary']}")
@@ -685,6 +688,12 @@ def main() -> int:
     parser.add_argument("--only", nargs="*", default=None)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--no-skip-existing", action="store_true")
+    parser.add_argument("--retry", type=int, default=1, help="失败单元的重试次数（默认 1）")
+    parser.add_argument(
+        "--reuse-completed",
+        action="store_true",
+        help="已有 summary 的单元直接复用（忽略指纹；用于编排代码改动后避免全量重跑）",
+    )
     # worker args
     parser.add_argument("--substage", default="G5-1")
     parser.add_argument("--worker-task", default=None)
@@ -717,10 +726,12 @@ def main() -> int:
         print("-" * 124)
         return 0
 
+    exit_code = 0
     if args.mode in {"run", "all"}:
         # G5-3 的配置要读取 G5-1/G5-2 的结果（pick_best_config_for_task），
         # 因此 --stage all 必须按阶段顺序重建 jobs，不能只在启动时构建一次。
         stages = ["g5_1", "g5_2", "g5_3"] if args.stage == "all" else [args.stage]
+        failures: list[str] = []
         for stage in stages:
             stage_args = argparse.Namespace(**vars(args))
             stage_args.stage = stage
@@ -748,12 +759,39 @@ def main() -> int:
                     cmd.append("--smoke")
                 if args.no_skip_existing:
                     cmd.append("--no-skip-existing")
-                subprocess.run(cmd, check=True)
+                if args.reuse_completed:
+                    cmd.append("--reuse-completed")
+
+                # 单个单元失败不再终止整批：重试 N 次后记录，继续后续单元。
+                attempts = 1 + max(0, int(args.retry))
+                rc = 1
+                for attempt in range(attempts):
+                    rc = subprocess.run(cmd).returncode
+                    if rc == 0:
+                        break
+                    if attempt + 1 < attempts:
+                        print(
+                            f"[RETRY] {j['substage']} {j['task']} {j['model']['id']} "
+                            f"失败 rc={rc}，重试 {attempt + 1}/{attempts - 1}"
+                        )
+                if rc != 0:
+                    tag = (
+                        f"{j['substage']}|{j['task']}|{j['model']['id']}|"
+                        f"{j['prompt_mode']}|{j['loss_mode']}|{j['hp_id']}|{j['data_tag']}|s{j['seed']}"
+                    )
+                    failures.append(tag)
+                    print(f"[FAIL] 跳过并继续: {tag}")
+
+        if failures:
+            exit_code = 1
+            print(f"\n===== 失败单元 {len(failures)} 个（已完成单元会在重跑时自动跳过） =====")
+            for tag in failures:
+                print("  ", tag)
 
     if args.mode in {"summarize", "all"}:
         res_root = (G.G5_SMOKE_ROOT / "results") if args.smoke else G.G5_RESULTS_ROOT
         summarize_g5(res_root)
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":
