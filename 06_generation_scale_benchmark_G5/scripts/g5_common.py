@@ -331,9 +331,13 @@ class CandidateSubspaceTrainer(Trainer):
         self.confuser_map = _HARD_CONFUSERS.get(task_name, {})
 
     def _extract_k_logits_and_targets(
-        self, logits: torch.Tensor, labels: torch.Tensor
+        self, logits: torch.Tensor, labels: torch.Tensor, need_full_vocab: bool = True
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor | None]:
-        """从 2D (Encoder) 或 3D (CausalLM) 输出中提取 [N, K] 候选类 logits 与 [N] 类别索引(0..K-1)。"""
+        """从 2D (Encoder) 或 3D (CausalLM) 输出中提取 [N, K] 候选类 logits 与 [N] 类别索引(0..K-1)。
+
+        R-Drop 的第二次前向只需要候选子空间 logits；若仍计算全词表 CE，
+        4B 的 [B, 768, 151936] 会撑爆 24G，因此用 need_full_vocab=False 跳过。
+        """
         if logits.dim() == 2:
             return logits.float(), labels, None
 
@@ -341,14 +345,16 @@ class CandidateSubspaceTrainer(Trainer):
         shift_labels = labels[..., 1:].contiguous()
         valid_mask = shift_labels != -100  # [B, L-1]
 
-        vocab_loss_flat = F.cross_entropy(
-            shift_logits.view(-1, shift_logits.size(-1)),
-            shift_labels.view(-1),
-            ignore_index=-100,
-            reduction="none",
-        ).view(shift_labels.size())
-        vf = valid_mask.float()
-        full_vocab_vec = (vocab_loss_flat * vf).sum(dim=1) / vf.sum(dim=1).clamp(min=1.0)
+        full_vocab_vec = None
+        if need_full_vocab:
+            vocab_loss_flat = F.cross_entropy(
+                shift_logits.view(-1, shift_logits.size(-1)),
+                shift_labels.view(-1),
+                ignore_index=-100,
+                reduction="none",
+            ).view(shift_labels.size())
+            vf = valid_mask.float()
+            full_vocab_vec = (vocab_loss_flat * vf).sum(dim=1) / vf.sum(dim=1).clamp(min=1.0)
 
         if not self.loss_spec.get("use_candidate_subspace", False) or not self.candidate_token_ids:
             return shift_logits, shift_labels, full_vocab_vec
@@ -414,7 +420,9 @@ class CandidateSubspaceTrainer(Trainer):
             rdrop_alpha = float(self.loss_spec.get("rdrop_alpha", 0.0))
             if rdrop_alpha > 0.0 and model.training:
                 outputs2 = model(**inputs)
-                k_logits2, _, _ = self._extract_k_logits_and_targets(outputs2.get("logits"), labels)
+                k_logits2, _, _ = self._extract_k_logits_and_targets(
+                    outputs2.get("logits"), labels, need_full_vocab=False
+                )
                 loss_vec2 = self._compute_k_space_loss_vec(k_logits2, k_targets)
                 loss_vec = 0.5 * (loss_vec + loss_vec2)
 
