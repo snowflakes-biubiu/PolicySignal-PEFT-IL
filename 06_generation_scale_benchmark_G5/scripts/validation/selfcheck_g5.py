@@ -21,7 +21,7 @@ def check(cond: bool, msg: str) -> None:
 def main() -> int:
     cfg = G.read_json(G.G5_CONFIG)
     hp = cfg["hyperparam_profiles"]["hp_acl_1e4_bs16"]
-    check(hp["batch_size_peft"] * hp["grad_accum_peft"] == 16, "PEFT 等效 batch_size = 16")
+    check(hp["batch_size_peft"] * hp["grad_accum_peft"] == 4, "PEFT 有效 batch = 4（与 G1-G4 对齐）")
     check(abs(float(hp["lr_peft"]) - 1e-4) < 1e-8, "PEFT 校准学习率 = 1e-4")
 
     ls_modes = cfg["loss_modes"]

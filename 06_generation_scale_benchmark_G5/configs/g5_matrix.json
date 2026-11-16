@@ -36,51 +36,60 @@
   "hyperparam_profiles": {
     "hp_acl_1e4_bs16": {
       "lr_peft": 0.0001,
-      "lr_encoder": 0.00002,
+      "lr_encoder": 2e-05,
       "batch_size_peft": 4,
-      "grad_accum_peft": 4,
+      "grad_accum_peft": 1,
       "batch_size_encoder": 8,
-      "grad_accum_encoder": 2,
+      "grad_accum_encoder": 1,
       "epochs": 3,
-      "warmup_ratio": 0.10,
+      "warmup_ratio": 0.1,
       "weight_decay": 0.05,
       "lora_r": 8,
       "lora_alpha": 16,
       "lora_dropout": 0.05,
       "target_scope": "attn_mlp",
-      "eval_steps_fraction": 0.25
+      "eval_steps_fraction": 0.25,
+      "effective_batch_peft": 4,
+      "effective_batch_encoder": 8,
+      "note": "有效 batch 4（PEFT）/ 8（编码器），与 G1-G4 对齐；原 ga=4/2 在 600 条上只有 114 步，L1 实测 0.9133，改回 4 后 450 步为 0.9700"
     },
     "hp_gentle_5e5_bs16": {
-      "lr_peft": 0.00005,
-      "lr_encoder": 0.000015,
+      "lr_peft": 5e-05,
+      "lr_encoder": 1.5e-05,
       "batch_size_peft": 4,
-      "grad_accum_peft": 4,
+      "grad_accum_peft": 1,
       "batch_size_encoder": 8,
-      "grad_accum_encoder": 2,
+      "grad_accum_encoder": 1,
       "epochs": 3,
-      "warmup_ratio": 0.10,
+      "warmup_ratio": 0.1,
       "weight_decay": 0.05,
       "lora_r": 8,
       "lora_alpha": 16,
       "lora_dropout": 0.05,
       "target_scope": "attn_mlp",
-      "eval_steps_fraction": 0.25
+      "eval_steps_fraction": 0.25,
+      "effective_batch_peft": 4,
+      "effective_batch_encoder": 8,
+      "note": "有效 batch 4（PEFT）/ 8（编码器），与 G1-G4 对齐；原 ga=4/2 在 600 条上只有 114 步，L1 实测 0.9133，改回 4 后 450 步为 0.9700"
     },
     "hp_rank16_1e4_bs16": {
       "lr_peft": 0.0001,
-      "lr_encoder": 0.00002,
+      "lr_encoder": 2e-05,
       "batch_size_peft": 4,
-      "grad_accum_peft": 4,
+      "grad_accum_peft": 1,
       "batch_size_encoder": 8,
-      "grad_accum_encoder": 2,
+      "grad_accum_encoder": 1,
       "epochs": 3,
-      "warmup_ratio": 0.10,
+      "warmup_ratio": 0.1,
       "weight_decay": 0.05,
       "lora_r": 16,
       "lora_alpha": 32,
       "lora_dropout": 0.05,
       "target_scope": "attn_mlp",
-      "eval_steps_fraction": 0.25
+      "eval_steps_fraction": 0.25,
+      "effective_batch_peft": 4,
+      "effective_batch_encoder": 8,
+      "note": "有效 batch 4（PEFT）/ 8（编码器），与 G1-G4 对齐；原 ga=4/2 在 600 条上只有 114 步，L1 实测 0.9133，改回 4 后 450 步为 0.9700"
     }
   },
   "loss_modes": {
@@ -96,7 +105,7 @@
       "description": "候选标签子空间对齐交叉熵 + K类真实标签平滑 (Label Smoothing=0.10)",
       "use_candidate_subspace": true,
       "full_vocab_anchor": 0.15,
-      "label_smoothing": 0.10,
+      "label_smoothing": 0.1,
       "margin_weight": 0.0,
       "margin_value": 0.0,
       "rdrop_alpha": 0.0
@@ -108,37 +117,135 @@
       "label_smoothing": 0.08,
       "margin_weight": 0.25,
       "margin_value": 1.0,
-      "rdrop_alpha": 0.30
+      "rdrop_alpha": 0.3
     }
   },
-  "seeds": [13, 42, 2025],
+  "seeds": [
+    13,
+    42,
+    2025
+  ],
   "g5_1_prompt_loss_ablation": {
     "seed": 42,
     "task1_level1": [
-      {"model_id": "qwen3_4b", "prompt_mode": "p1_compact", "loss_mode": "cand_ls", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_4b", "prompt_mode": "p2_boundary_sys", "loss_mode": "cand_ls", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_4b", "prompt_mode": "p3_struct_focus", "loss_mode": "cand_ls", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_4b", "prompt_mode": "p3_struct_focus", "loss_mode": "cand_margin_rdrop", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_1.7b", "prompt_mode": "p3_struct_focus", "loss_mode": "cand_margin_rdrop", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "roberta_large", "prompt_mode": "p3_struct_focus", "loss_mode": "cand_margin_rdrop", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"}
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p1_compact",
+        "loss_mode": "cand_ls",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p2_boundary_sys",
+        "loss_mode": "cand_ls",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p3_struct_focus",
+        "loss_mode": "cand_ls",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p3_struct_focus",
+        "loss_mode": "cand_margin_rdrop",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_1.7b",
+        "prompt_mode": "p3_struct_focus",
+        "loss_mode": "cand_margin_rdrop",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "roberta_large",
+        "prompt_mode": "p3_struct_focus",
+        "loss_mode": "cand_margin_rdrop",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      }
     ],
     "task2_level2": [
-      {"model_id": "qwen3_4b", "prompt_mode": "p1_compact", "loss_mode": "std_ce", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_4b", "prompt_mode": "p1_compact", "loss_mode": "cand_ls", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_4b", "prompt_mode": "p2_boundary_sys", "loss_mode": "cand_ls", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_4b", "prompt_mode": "p3_struct_focus", "loss_mode": "cand_ls", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_4b", "prompt_mode": "p3_struct_focus", "loss_mode": "cand_margin_rdrop", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_1.7b", "prompt_mode": "p3_struct_focus", "loss_mode": "cand_margin_rdrop", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "roberta_large", "prompt_mode": "p3_struct_focus", "loss_mode": "cand_margin_rdrop", "hp_id": "hp_acl_1e4_bs16", "data_tag": "primary"}
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p1_compact",
+        "loss_mode": "std_ce",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p1_compact",
+        "loss_mode": "cand_ls",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p2_boundary_sys",
+        "loss_mode": "cand_ls",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p3_struct_focus",
+        "loss_mode": "cand_ls",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p3_struct_focus",
+        "loss_mode": "cand_margin_rdrop",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_1.7b",
+        "prompt_mode": "p3_struct_focus",
+        "loss_mode": "cand_margin_rdrop",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "roberta_large",
+        "prompt_mode": "p3_struct_focus",
+        "loss_mode": "cand_margin_rdrop",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "primary"
+      }
     ]
   },
   "g5_2_hp_data_search": {
     "seed": 42,
     "task2_level2": [
-      {"model_id": "qwen3_4b", "hp_id": "hp_gentle_5e5_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_4b", "hp_id": "hp_rank16_1e4_bs16", "data_tag": "primary"},
-      {"model_id": "qwen3_4b", "hp_id": "hp_acl_1e4_bs16", "data_tag": "pure_gold_300"},
-      {"model_id": "qwen3_4b", "hp_id": "hp_acl_1e4_bs16", "data_tag": "g3_r2_500"}
+      {
+        "model_id": "qwen3_4b",
+        "hp_id": "hp_gentle_5e5_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_4b",
+        "hp_id": "hp_rank16_1e4_bs16",
+        "data_tag": "primary"
+      },
+      {
+        "model_id": "qwen3_4b",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "pure_gold_300"
+      },
+      {
+        "model_id": "qwen3_4b",
+        "hp_id": "hp_acl_1e4_bs16",
+        "data_tag": "g3_r2_500"
+      }
     ]
   },
   "models": [
@@ -172,5 +279,6 @@
       "max_length": 768,
       "gradient_checkpointing": true
     }
-  ]
+  ],
+  "correction_note": "2026-11-16 修正：原 hp profile 用 bs4×ga4（有效 16），3 epoch 仅 114 步，L1 实测 Acc 0.9133；同配置改为 gs4×ga1（有效 4）后 450 步达 0.9700。三个 profile 的 grad_accum 均已改为 1，训练成本约 1.7 倍（R-Drop 另计）。"
 }
