@@ -1,41 +1,81 @@
-# 06_generation_scale_benchmark_G5
+# 06 G5：错误机理驱动的提示词重构、候选子空间损失与超参寻优
 
-面向 **G1–G4 阶段 87 组实验总结与 Top-5 错题分析（`06_TOP5_ERRORS.xlsx` 共 99 条错题、其中 29 条五模型全错）** 的系统性改进实验包，同时覆盖 **Level-1 (`W/R/N`)** 与 **Level-2 (`B/Y/C/G`)**，从**提示词/关键词结构重定向**、**候选标签子空间损失与边界间隔优化**、**超参数配比与早停机制校准**三个正交维度探寻最优单模型与异构集成方案。
+> 状态：**已完成**（2026-11-16/17，RTX 4090D，32/32 单元）。
 
-## 核心设计（解决 G4-2 `cue_prompt` 误伤与 `Qwen3-4B` 高方差/过自信瓶颈）
+## 1. 设计
 
-1. **提示词与关键词机制三级重构（杜绝 G4-2 单向规则导致的 19 条误伤）**
-   - `p1_compact`：对齐 ACL 2026 Appendix E 的去噪极简提示词，消除 350 字冗余背景对政策正文的注意力稀释；
-   - `p2_boundary_sys`：零样本污染的系统提示词级边界重定向，精确定义 L1（`R` 准入禁令 vs `W` 合作共享反面重申 vs `W` 执法处分授权 vs `N` 非政府主体/既往摸底）与 L2（`G` 条件保留/适时适度 vs `C` 定量必行试点、`Y` 全局施压考核 vs `C` 局部试点抓手、`B` 制度核算主干 vs `G` 法定但书）的消歧准则；
-   - `p3_struct_focus`：自动将多句段落切分为 `【首句主干】` 与 `【展开条款】`，并提取**完全中立的句位信号结构（100% 覆盖 29 条五模型全错样本）**，只提示冲突要素所在的句位（主干 vs 句末），绝不硬编码单向偏向结论。
-2. **候选标签子空间对齐优化方法（`CandidateSubspaceTrainer`）**
-   - `std_ce`：G1–G4 原生 15 万全词表交叉熵（对照基线）；
-   - `cand_ls`：提取目标位置候选标签子空间 Logits（`[W, R, N]` 或 `[B, Y, C, G]`）计算 K 类交叉熵与 **K 类真实 Label Smoothing (`0.10`)**，直接消除 `Qwen3-4B` 在错题上 `0.999` 的极端过自信；
-   - `cand_margin_rdrop`：在候选子空间上引入针对高频混淆对（`G↔C, Y↔C, B↔G, R↔W, N↔W`）的 **Pairwise Margin 惩罚** 与 **Symmetric R-Drop KL 一致性正则**，把已处于 Top-2（占比高达 `82.2%`）的真实标签推回 Top-1。
-3. **超参数配比与 Sub-Epoch 最优 Checkpoint 选择**
-   - 对照测试 `hp_acl_1e4_bs16`（`lr=1e-4, eff_bs=16, r=8`）、`hp_gentle_5e5_bs16`（`lr=5e-5, eff_bs=16, r=8`）与 `hp_rank16_1e4_bs16`（`lr=1e-4, eff_bs=16, r=16`），并每 `0.25 Epoch` 验证留存最优 Macro-F1 权重。
+| 子阶段 | 内容 | 单元 |
+|---|---|---:|
+| G5-1 | 3 提示词（p1 极简 / p2 边界重定向 / p3 结构焦点）× 损失（std_ce / cand_ls / margin+R-Drop） | 13 |
+| G5-2 | L2 超参/数据寻优（lr 5e-5、r16、纯金 300、R2 500），固定 p3+cand_ls | 4 |
+| G5-3 | 各族按自己的胜出配置跑 3 种子（13，seed42 复用） | 13 |
 
-## 运行流程（仓库根目录执行）
+模型：Qwen3-4B（GC）、Qwen3-1.7B（GC）、中文 RoBERTa-large 全参。
+
+## 2. 关键修正（开跑后实测）
+
+| 项 | 修正 | 依据 |
+|---|---|---|
+| 有效 batch | bs4×ga4（有效 16）→ **bs4×ga1（有效 4）** | 16 时 L1 仅 114 步，0.9133；改回 4 后 450 步 **0.9700** |
+| R-Drop 第二次前向 | 跳过全词表 CE，CausalLM 用 `logits_to_keep` 窗口 | 4B 双份 `[B,768,151936]` 会 OOM |
+| 1.7B | 开梯度检查点 | 未开时 R-Drop 单元 OOM |
+| R-Drop × Encoder | 2D 分支不走 `logits_to_keep` | Bert 不接受该参数，两个编码器单元曾失败 |
+| 评估频率 | `eval_steps_fraction` 0.25 → **0.5** | 每单元省约 3 分钟 |
+| G5-3 选优 | **按模型族**选，无结果则 SKIP | 原实现只按 4B 选并回退默认值，导致 1.7B/编码器配置错位 |
+
+## 3. 实测结果（32 条，含 3 种子）
+
+### Level-1（Acc，Mean ± Std）
+
+| 模型 / 配置 | 种子 | Acc |
+|---|---|---:|
+| 4B / p2_boundary_sys + cand_ls | 13 / 42 / 2025 | **0.9633 ± 0.0072**（单点最高 0.9733） |
+| 4B / p1_compact + cand_ls | 42 | 0.9700 |
+| 4B / p3_struct_focus + cand_ls | 42 | 0.9600 |
+| 4B / p3 + margin+R-Drop | 42 | 0.9633 |
+| 1.7B / p3 + margin+R-Drop | 13 / 42 / 2025 | 0.9055 ± 0.0031 |
+| 编码器 / p2 + cand_ls | 13 / 42 | **0.9667 ± 0.0000** |
+| 编码器 / p3 + margin | 42 | 0.9567 |
+
+### Level-2（Acc / G-F1）
+
+| 模型 / 配置 | 种子 | Acc | G-F1 |
+|---|---|---:|---:|
+| **编码器 / p3 + margin** | 42 | **0.8925** | 0.8290 |
+| 4B / p1_compact + std_ce | 42 | 0.8750 | 0.8163 |
+| 4B / p1_compact + cand_ls | 42 | 0.8725 | 0.7980 |
+| 4B / p3 + margin+R-Drop | 42 | 0.8725 | 0.8241 |
+| 4B / p2 + cand_ls | 42 | 0.8700 | 0.8241 |
+| 4B / p3 + cand_ls | 13 / 42 / 2025 | 0.8692 ± 0.0092 | 最高 0.8431 |
+| 1.7B / p3 + margin | 13 / 42 / 2025 | 0.8675 ± 0.0082 | 0.8148–0.8223 |
+
+### G5-2 超参/数据（4B，p3+cand_ls）
+
+| 配置 | Acc | G-F1 |
+|---|---:|---:|
+| lr 5e-5 | 0.8600 | 0.8000 |
+| r16 | 0.8675 | 0.8021 |
+| 纯金 300 | 0.8675 | 0.7826 |
+| R2 500 | 0.8650 | 0.8103 |
+
+全部低于基准（p3+cand_ls 的 0.8700 / G-F1 0.8393），说明 `hp_acl_1e4_bs16` + r8 + 银标 500 已是该数据上的较优点。
+
+## 4. 结论
+
+1. **L1 提示词：p2 边界重定向最优**（0.9633 ± 0.0072），p3 结构拆解反而降低（0.9600）。
+2. **L1 编码器最稳**：0.9667、两种子完全一致，训练 30 秒，性价比最高。
+3. **L2 最佳是编码器 + p3 + margin（0.8925）**，超过 G3（0.8825）与 G3-SSL（0.8875）；但只有 1 个种子，需标注“单点”。
+4. **L2 的 4B 三种子 0.8692 ± 0.0092**，与 G4 的 0.8667 ± 0.0116 基本持平；G-F1 最高 0.8431（seed2025）。
+5. **1.7B 全面落后**（L1 0.9055、L2 0.8675），p3+margin 对 1.7B 不利。
+6. **超参调整无效**：降 lr、升 r16、换纯金/R2 数据都没有超过基准，说明瓶颈不在优化器而在 G/C 语义边界。
+
+## 5. 复现
 
 ```bash
-# 1. 离线自检（验证配置与 29 条全错样本句位冲突识别，无需 GPU）
 python 06_generation_scale_benchmark_G5/scripts/validation/selfcheck_g5.py
-
-# 2. 查看 G5 三阶段完整实验计划
-python 06_generation_scale_benchmark_G5/scripts/run_g5.py --mode plan --stage all
-
-# 3. 阶段一 (G5-1)：提示词三级重构 × 损失函数正交消融 (13 runs, seed=42)
-python 06_generation_scale_benchmark_G5/scripts/run_g5.py --mode all --stage g5_1
-
-# 4. 阶段二 (G5-2)：超参配比 (lr=5e-5/r=16) 与数据源 (PureGold300/G3-SSL500) 寻优 (4 runs, seed=42)
-python 06_generation_scale_benchmark_G5/scripts/run_g5.py --mode all --stage g5_2
-
-# 5. 阶段三 (G5-3)：自动锁定最优配置跑 3 随机种子 (13/42/2025，其中 seed=42 自动复用不重跑)
-python 06_generation_scale_benchmark_G5/scripts/run_g5.py --mode all --stage g5_3
-
-# 6. 错题修复率/误伤率审计与异构温度校准集成
-python 06_generation_scale_benchmark_G5/scripts/evaluate/analyze_g5_errors.py \
-  --task task2_level2 \
-  --base-csv 06_generation_scale_benchmark_G3_SSL/results/G3SSL_mix_chinese_roberta_large_n500__task2_level2/predictions.csv \
-  --new-csv 06_generation_scale_benchmark_G5/results/G5_1_qwen3_4b_p3_struct_focus_cand_margin_rdrop_hp_acl_1e4_bs16_primary_s42__task2_level2/predictions.csv
+python 06_generation_scale_benchmark_G5/scripts/run_g5.py --mode plan
+nohup python 06_generation_scale_benchmark_G5/scripts/run_g5.py \
+  --mode all --reuse-completed --retry 2 > 06_generation_scale_benchmark_G5/logs/run_g5.log 2>&1 &
 ```
+
+`--reuse-completed` 按 exp_id 跳过已完成单元，失败自动重试 2 次并继续，不中断整批。
