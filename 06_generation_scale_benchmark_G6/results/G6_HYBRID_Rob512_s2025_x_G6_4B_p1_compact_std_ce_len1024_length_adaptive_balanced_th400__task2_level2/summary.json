@@ -1,0 +1,49 @@
+{
+  "exp_id": "G6_HYBRID_Rob512_s2025_x_G6_4B_p1_compact_std_ce_len1024_length_adaptive_balanced_th400",
+  "stage": "G6-Hybrid",
+  "task": "task2_level2",
+  "model_id": "Rob512_s2025_x_G6_4B_p1_compact_std_ce_len1024 (length_adaptive_balanced, th=400)",
+  "prompt_mode": "p3_struct_focus",
+  "loss_mode": "length_adaptive_balanced",
+  "max_length": 1024,
+  "train_truncated_count": 0,
+  "eval_truncated_count": 0,
+  "seed": 2025,
+  "accuracy": 0.9075,
+  "macro_f1": 0.9082,
+  "cohen_kappa": 0.8767,
+  "metrics_detail": {
+    "accuracy": 0.9075,
+    "macro_f1": 0.908192,
+    "cohen_kappa": 0.876667,
+    "per_class": {
+      "B": {
+        "precision": 0.959596,
+        "recall": 0.95,
+        "f1": 0.954774,
+        "support": 100
+      },
+      "Y": {
+        "precision": 0.956522,
+        "recall": 0.88,
+        "f1": 0.916667,
+        "support": 100
+      },
+      "C": {
+        "precision": 0.907216,
+        "recall": 0.88,
+        "f1": 0.893401,
+        "support": 100
+      },
+      "G": {
+        "precision": 0.821429,
+        "recall": 0.92,
+        "f1": 0.867925,
+        "support": 100
+      }
+    }
+  },
+  "peak_train_vram_gb": 0.0,
+  "train_time_sec": 0.0,
+  "best_ckpt_step": 400
+}

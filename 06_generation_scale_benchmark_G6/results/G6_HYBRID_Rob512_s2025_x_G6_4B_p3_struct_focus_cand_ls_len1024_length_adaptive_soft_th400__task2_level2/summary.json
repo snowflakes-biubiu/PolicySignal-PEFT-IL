@@ -1,0 +1,49 @@
+{
+  "exp_id": "G6_HYBRID_Rob512_s2025_x_G6_4B_p3_struct_focus_cand_ls_len1024_length_adaptive_soft_th400",
+  "stage": "G6-Hybrid",
+  "task": "task2_level2",
+  "model_id": "Rob512_s2025_x_G6_4B_p3_struct_focus_cand_ls_len1024 (length_adaptive_soft, th=400)",
+  "prompt_mode": "p3_struct_focus",
+  "loss_mode": "length_adaptive_soft",
+  "max_length": 1024,
+  "train_truncated_count": 0,
+  "eval_truncated_count": 0,
+  "seed": 2025,
+  "accuracy": 0.9125,
+  "macro_f1": 0.9129,
+  "cohen_kappa": 0.8833,
+  "metrics_detail": {
+    "accuracy": 0.9125,
+    "macro_f1": 0.912878,
+    "cohen_kappa": 0.883333,
+    "per_class": {
+      "B": {
+        "precision": 0.949495,
+        "recall": 0.94,
+        "f1": 0.944724,
+        "support": 100
+      },
+      "Y": {
+        "precision": 0.956044,
+        "recall": 0.87,
+        "f1": 0.910995,
+        "support": 100
+      },
+      "C": {
+        "precision": 0.911765,
+        "recall": 0.93,
+        "f1": 0.920792,
+        "support": 100
+      },
+      "G": {
+        "precision": 0.842593,
+        "recall": 0.91,
+        "f1": 0.875,
+        "support": 100
+      }
+    }
+  },
+  "peak_train_vram_gb": 0.0,
+  "train_time_sec": 0.0,
+  "best_ckpt_step": 400
+}
