@@ -156,6 +156,44 @@ assets/06_generation_scale_benchmark_G3/models/              # 仅 --save-model 
 | 800 | 银标 | **0.8725** (0.837) | 0.8675 (0.829) | 0.8675 (0.844) |
 | 1200 | 银标 | 0.8425 (0.818) | 0.8625 (0.834) | **0.8725** (0.838) |
 
+### 样本量–准确率曲线（由 `results/g3_scale_curve.csv` 生成）
+
+图中绿色底为纯金档，黄色区为“金 + 银标”档，虚线为两段分界。
+
+**图 1：Acc 随每类样本量变化**
+
+![Acc vs per_class](results/figs/fig1_acc_vs_samples.png)
+
+- L1 在 150–200/类 饱和，之后加银标到 1000/类 不再超过 200/类；
+- L2 在 225–300/类 饱和，1200/类 反而回落（编码器 −3.25pp）。
+
+**图 2：Macro-F1 随样本量变化**
+
+![Macro-F1 vs per_class](results/figs/fig2_mf1_vs_samples.png)
+
+与 Acc 同形；L2 的 Macro-F1 在 500–800/类 才追平 Acc，说明少数类拖累整体。
+
+**图 3：瓶颈类 F1（L1 = W-F1，L2 = G-F1）**
+
+![Bottleneck F1 vs per_class](results/figs/fig3_bottleneck_f1_vs_samples.png)
+
+L1 的 W-F1 在 200/类 后进入平台；L2 的 G-F1 在 500–800/类 才到 0.84，
+且 1200/类 不再增长——**G 类的瓶颈不是样本量，而是标注边界**。
+
+**图 4：相对最小档的 Acc 增益（pp）**
+
+![Marginal gain](results/figs/fig4_marginal_gain.png)
+
+- L1：100→150 每 +50 类只有 +1~1.4pp，200 之后为 0 或负；
+- L2：150→225 +3.0~3.75pp，225→300 仅 +0.25~1.0pp，300 之后为负。
+
+**图 5：训练耗时随样本量变化（L2）**
+
+![Train time vs per_class](results/figs/fig5_train_time_vs_samples.png)
+
+编码器近线性且最便宜（1200/类约 4 分钟）；4B 在 1200/类约 46 分钟，
+是编码器的 10–20 倍——这是“4B 0.8825 单点”之外必须一起报的成本。
+
 ### 结论
 
 1. **L1 的饱和拐点在 100–200/类**：4B 在 100/类 已达 0.94，200/类 0.9667 为全局最高；
