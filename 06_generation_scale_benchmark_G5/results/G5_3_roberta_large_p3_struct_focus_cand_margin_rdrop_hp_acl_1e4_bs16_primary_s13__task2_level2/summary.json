@@ -1,0 +1,65 @@
+{
+  "exp_id": "G5_3_roberta_large_p3_struct_focus_cand_margin_rdrop_hp_acl_1e4_bs16_primary_s13",
+  "stage": "G5",
+  "substage": "G5-3",
+  "task": "task2_level2",
+  "model_id": "roberta_large",
+  "model_label": "RoBERTa-large (0.33B 全参)",
+  "prompt_mode": "p3_struct_focus",
+  "loss_mode": "cand_margin_rdrop",
+  "hp_id": "hp_acl_1e4_bs16",
+  "data_tag": "primary",
+  "data_source": "g3_ssl",
+  "per_class": 500,
+  "seed": 13,
+  "lr": 2e-05,
+  "effective_batch_size": 8,
+  "lora_r": 8,
+  "train_time_sec": 200.12,
+  "peak_train_vram_gb": 12.975,
+  "eval_time_sec": 1.34,
+  "infer_samples_per_sec": 298.03,
+  "peak_eval_vram_gb": 12.975,
+  "eval_truncated_count": 0,
+  "best_ckpt_step": 250,
+  "accuracy": 0.895,
+  "macro_f1": 0.895,
+  "cohen_kappa": 0.86,
+  "train_loss": 0.6415,
+  "labels": [
+    "B",
+    "Y",
+    "C",
+    "G"
+  ],
+  "metrics_detail": {
+    "accuracy": 0.895,
+    "cohen_kappa": 0.86,
+    "macro_f1": 0.8949631196920274,
+    "per_class": {
+      "B": {
+        "precision": 0.9578947368421052,
+        "recall": 0.91,
+        "f1": 0.9333333333333333
+      },
+      "Y": {
+        "precision": 0.8275862068965517,
+        "recall": 0.96,
+        "f1": 0.888888888888889
+      },
+      "C": {
+        "precision": 0.898989898989899,
+        "recall": 0.89,
+        "f1": 0.8944723618090452
+      },
+      "G": {
+        "precision": 0.9111111111111111,
+        "recall": 0.82,
+        "f1": 0.8631578947368421
+      }
+    }
+  },
+  "data_sha": "8733c0e220860f72",
+  "fingerprint": "82a73830fb255e6c",
+  "finished_at": "20261117-100648"
+}

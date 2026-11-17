@@ -423,7 +423,7 @@ class CandidateSubspaceTrainer(Trainer):
                 # CausalLM 只保留覆盖各样本真实末位的窗口，避免再生成 [B, L, V] 全词表 logits。
                 attn = None if logits.dim() == 2 else inputs.get("attention_mask")
                 if attn is not None:
-                    real_last = attn.sum(dim=1) - 1
+                    real_last = (attn.sum(dim=1) - 2).clamp(min=0)  # 对齐 shift_logits 中预测标签的前一位
                     max_len = attn.size(1)
                     keep = max(1, int((max_len - real_last.min()).item()))
                     inputs2 = {k: v for k, v in inputs.items() if k != "labels"}
