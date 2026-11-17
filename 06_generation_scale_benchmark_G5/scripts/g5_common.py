@@ -419,8 +419,9 @@ class CandidateSubspaceTrainer(Trainer):
 
             rdrop_alpha = float(self.loss_spec.get("rdrop_alpha", 0.0))
             if rdrop_alpha > 0.0 and model.training:
-                # 第二次前向只保留覆盖各样本真实末位的窗口，避免再生成 [B, L, V] 全词表 logits。
-                attn = inputs.get("attention_mask")
+                # Encoder（2D logits）不支持 logits_to_keep，直接第二次前向；
+                # CausalLM 只保留覆盖各样本真实末位的窗口，避免再生成 [B, L, V] 全词表 logits。
+                attn = None if logits.dim() == 2 else inputs.get("attention_mask")
                 if attn is not None:
                     real_last = attn.sum(dim=1) - 1
                     max_len = attn.size(1)
