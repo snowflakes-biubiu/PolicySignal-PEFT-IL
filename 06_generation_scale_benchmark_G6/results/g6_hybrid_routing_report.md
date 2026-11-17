@@ -1,6 +1,6 @@
 # 06 G6-2 Level-2 长短文本分流路由与自适应融合验证报告
 
-- 生成时间：2026-11-17 12:21:43
+- 生成时间：2026-11-17 13:07:42
 - 分流准则：常规无截断文本 (`len <= threshold`) 由 `RoBERTa-large (512)` 主导；超长易截断文本 (`len > threshold`) 由 `Qwen3-4B (768/1024)` 主导。
 
 | 配对组合 | Seed | 阈值 | 路由策略 | 分流条数 | RoBERTa Acc | Qwen4B Acc | **分流后 Acc** | **较RoBERTa提升** | 分流后 MF1 | 分流后 G-F1 |
@@ -50,6 +50,15 @@
 | `Rob512_x_G5_4B_margin_len768_s2025` | 2025 | 480 | `hard_length_route` | 17/400 | 0.9025 | 0.8775 | **0.9050** | +0.0025 | 0.9058 | 0.8744 |
 | `Rob512_x_G5_4B_margin_len768_s2025` | 2025 | 480 | `length_conf_gate` | 7/400 | 0.9025 | 0.8775 | **0.9075** | +0.0050 | 0.9082 | 0.8796 |
 | `Rob512_x_G5_4B_margin_len768_s2025` | 2025 | 480 | `length_adaptive_soft` | 17/400 | 0.9025 | 0.8775 | **0.9125** | +0.0100 | 0.9131 | 0.8826 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s13` | 13 | 400 | `hard_length_route` | 24/400 | 0.8950 | 0.8750 | **0.8925** | -0.0025 | 0.8924 | 0.8601 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s13` | 13 | 400 | `length_conf_gate` | 22/400 | 0.8950 | 0.8750 | **0.8900** | -0.0050 | 0.8899 | 0.8542 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s13` | 13 | 400 | `length_adaptive_soft` | 24/400 | 0.8950 | 0.8750 | **0.8975** | +0.0025 | 0.8975 | 0.8528 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s13` | 13 | 450 | `hard_length_route` | 18/400 | 0.8950 | 0.8750 | **0.8925** | -0.0025 | 0.8924 | 0.8586 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s13` | 13 | 450 | `length_conf_gate` | 17/400 | 0.8950 | 0.8750 | **0.8900** | -0.0050 | 0.8898 | 0.8526 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s13` | 13 | 450 | `length_adaptive_soft` | 18/400 | 0.8950 | 0.8750 | **0.8975** | +0.0025 | 0.8975 | 0.8528 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s13` | 13 | 480 | `hard_length_route` | 17/400 | 0.8950 | 0.8750 | **0.8925** | -0.0025 | 0.8924 | 0.8586 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s13` | 13 | 480 | `length_conf_gate` | 16/400 | 0.8950 | 0.8750 | **0.8900** | -0.0050 | 0.8898 | 0.8526 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s13` | 13 | 480 | `length_adaptive_soft` | 17/400 | 0.8950 | 0.8750 | **0.8975** | +0.0025 | 0.8975 | 0.8528 |
 | `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42` | 42 | 400 | `hard_length_route` | 24/400 | 0.8925 | 0.8750 | **0.8925** | +0.0000 | 0.8925 | 0.8229 |
 | `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42` | 42 | 400 | `length_conf_gate` | 21/400 | 0.8925 | 0.8750 | **0.8975** | +0.0050 | 0.8974 | 0.8333 |
 | `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42` | 42 | 400 | `length_adaptive_soft` | 24/400 | 0.8925 | 0.8750 | **0.8925** | +0.0000 | 0.8926 | 0.8290 |
@@ -59,6 +68,24 @@
 | `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42` | 42 | 480 | `hard_length_route` | 17/400 | 0.8925 | 0.8750 | **0.8925** | +0.0000 | 0.8925 | 0.8272 |
 | `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42` | 42 | 480 | `length_conf_gate` | 15/400 | 0.8925 | 0.8750 | **0.8950** | +0.0025 | 0.8950 | 0.8333 |
 | `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42` | 42 | 480 | `length_adaptive_soft` | 17/400 | 0.8925 | 0.8750 | **0.8900** | -0.0025 | 0.8902 | 0.8290 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s2025` | 2025 | 400 | `hard_length_route` | 24/400 | 0.9025 | 0.8750 | **0.9025** | +0.0000 | 0.9035 | 0.8651 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s2025` | 2025 | 400 | `length_conf_gate` | 21/400 | 0.9025 | 0.8750 | **0.9050** | +0.0025 | 0.9059 | 0.8704 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s2025` | 2025 | 400 | `length_adaptive_soft` | 24/400 | 0.9025 | 0.8750 | **0.9050** | +0.0025 | 0.9058 | 0.8638 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s2025` | 2025 | 450 | `hard_length_route` | 18/400 | 0.9025 | 0.8750 | **0.9025** | +0.0000 | 0.9035 | 0.8651 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s2025` | 2025 | 450 | `length_conf_gate` | 16/400 | 0.9025 | 0.8750 | **0.9050** | +0.0025 | 0.9059 | 0.8704 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s2025` | 2025 | 450 | `length_adaptive_soft` | 18/400 | 0.9025 | 0.8750 | **0.9050** | +0.0025 | 0.9058 | 0.8638 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s2025` | 2025 | 480 | `hard_length_route` | 17/400 | 0.9025 | 0.8750 | **0.9000** | -0.0025 | 0.9009 | 0.8651 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s2025` | 2025 | 480 | `length_conf_gate` | 15/400 | 0.9025 | 0.8750 | **0.9025** | +0.0000 | 0.9034 | 0.8704 |
+| `Rob512_x_G6_4B_p1_compact_std_ce_len1024_s42_on_rob_s2025` | 2025 | 480 | `length_adaptive_soft` | 17/400 | 0.9025 | 0.8750 | **0.9025** | +0.0000 | 0.9032 | 0.8638 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s13` | 13 | 400 | `hard_length_route` | 24/400 | 0.8950 | 0.8850 | **0.8975** | +0.0025 | 0.8977 | 0.8750 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s13` | 13 | 400 | `length_conf_gate` | 20/400 | 0.8950 | 0.8850 | **0.8950** | +0.0000 | 0.8952 | 0.8691 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s13` | 13 | 400 | `length_adaptive_soft` | 24/400 | 0.8950 | 0.8850 | **0.9000** | +0.0050 | 0.9003 | 0.8796 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s13` | 13 | 450 | `hard_length_route` | 18/400 | 0.8950 | 0.8850 | **0.8950** | +0.0000 | 0.8951 | 0.8691 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s13` | 13 | 450 | `length_conf_gate` | 15/400 | 0.8950 | 0.8850 | **0.8925** | -0.0025 | 0.8926 | 0.8632 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s13` | 13 | 450 | `length_adaptive_soft` | 18/400 | 0.8950 | 0.8850 | **0.8975** | +0.0025 | 0.8977 | 0.8737 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s13` | 13 | 480 | `hard_length_route` | 17/400 | 0.8950 | 0.8850 | **0.8975** | +0.0025 | 0.8975 | 0.8691 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s13` | 13 | 480 | `length_conf_gate` | 14/400 | 0.8950 | 0.8850 | **0.8950** | +0.0000 | 0.8950 | 0.8632 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s13` | 13 | 480 | `length_adaptive_soft` | 17/400 | 0.8950 | 0.8850 | **0.8975** | +0.0025 | 0.8977 | 0.8737 |
 | `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42` | 42 | 400 | `hard_length_route` | 24/400 | 0.8925 | 0.8850 | **0.8975** | +0.0050 | 0.8974 | 0.8377 |
 | `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42` | 42 | 400 | `length_conf_gate` | 7/400 | 0.8925 | 0.8850 | **0.8975** | +0.0050 | 0.8974 | 0.8377 |
 | `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42` | 42 | 400 | `length_adaptive_soft` | 24/400 | 0.8925 | 0.8850 | **0.8975** | +0.0050 | 0.8974 | 0.8421 |
@@ -68,6 +95,24 @@
 | `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42` | 42 | 480 | `hard_length_route` | 17/400 | 0.8925 | 0.8850 | **0.8975** | +0.0050 | 0.8974 | 0.8377 |
 | `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42` | 42 | 480 | `length_conf_gate` | 3/400 | 0.8925 | 0.8850 | **0.8975** | +0.0050 | 0.8974 | 0.8377 |
 | `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42` | 42 | 480 | `length_adaptive_soft` | 17/400 | 0.8925 | 0.8850 | **0.8975** | +0.0050 | 0.8974 | 0.8421 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s2025` | 2025 | 400 | `hard_length_route` | 24/400 | 0.9025 | 0.8850 | **0.9075** | +0.0050 | 0.9081 | 0.8785 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s2025` | 2025 | 400 | `length_conf_gate` | 9/400 | 0.9025 | 0.8850 | **0.9075** | +0.0050 | 0.9082 | 0.8796 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s2025` | 2025 | 400 | `length_adaptive_soft` | 24/400 | 0.9025 | 0.8850 | **0.9125** | +0.0100 | 0.9129 | 0.8750 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s2025` | 2025 | 450 | `hard_length_route` | 18/400 | 0.9025 | 0.8850 | **0.9050** | +0.0025 | 0.9058 | 0.8744 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s2025` | 2025 | 450 | `length_conf_gate` | 5/400 | 0.9025 | 0.8850 | **0.9050** | +0.0025 | 0.9058 | 0.8756 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s2025` | 2025 | 450 | `length_adaptive_soft` | 18/400 | 0.9025 | 0.8850 | **0.9100** | +0.0075 | 0.9105 | 0.8708 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s2025` | 2025 | 480 | `hard_length_route` | 17/400 | 0.9025 | 0.8850 | **0.9050** | +0.0025 | 0.9058 | 0.8744 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s2025` | 2025 | 480 | `length_conf_gate` | 4/400 | 0.9025 | 0.8850 | **0.9050** | +0.0025 | 0.9058 | 0.8756 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_ls_len1024_s42_on_rob_s2025` | 2025 | 480 | `length_adaptive_soft` | 17/400 | 0.9025 | 0.8850 | **0.9100** | +0.0075 | 0.9105 | 0.8708 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s13` | 13 | 400 | `hard_length_route` | 24/400 | 0.8950 | 0.8850 | **0.8975** | +0.0025 | 0.8977 | 0.8750 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s13` | 13 | 400 | `length_conf_gate` | 20/400 | 0.8950 | 0.8850 | **0.8950** | +0.0000 | 0.8952 | 0.8691 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s13` | 13 | 400 | `length_adaptive_soft` | 24/400 | 0.8950 | 0.8850 | **0.9100** | +0.0150 | 0.9106 | 0.8969 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s13` | 13 | 450 | `hard_length_route` | 18/400 | 0.8950 | 0.8850 | **0.8950** | +0.0000 | 0.8951 | 0.8691 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s13` | 13 | 450 | `length_conf_gate` | 15/400 | 0.8950 | 0.8850 | **0.8925** | -0.0025 | 0.8926 | 0.8632 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s13` | 13 | 450 | `length_adaptive_soft` | 18/400 | 0.8950 | 0.8850 | **0.9100** | +0.0150 | 0.9106 | 0.8969 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s13` | 13 | 480 | `hard_length_route` | 17/400 | 0.8950 | 0.8850 | **0.8975** | +0.0025 | 0.8975 | 0.8691 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s13` | 13 | 480 | `length_conf_gate` | 14/400 | 0.8950 | 0.8850 | **0.8950** | +0.0000 | 0.8950 | 0.8632 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s13` | 13 | 480 | `length_adaptive_soft` | 17/400 | 0.8950 | 0.8850 | **0.9100** | +0.0150 | 0.9106 | 0.8969 |
 | `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42` | 42 | 400 | `hard_length_route` | 24/400 | 0.8925 | 0.8850 | **0.8975** | +0.0050 | 0.8974 | 0.8377 |
 | `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42` | 42 | 400 | `length_conf_gate` | 7/400 | 0.8925 | 0.8850 | **0.8975** | +0.0050 | 0.8974 | 0.8377 |
 | `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42` | 42 | 400 | `length_adaptive_soft` | 24/400 | 0.8925 | 0.8850 | **0.8925** | +0.0000 | 0.8925 | 0.8333 |
@@ -77,3 +122,12 @@
 | `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42` | 42 | 480 | `hard_length_route` | 17/400 | 0.8925 | 0.8850 | **0.8975** | +0.0050 | 0.8974 | 0.8377 |
 | `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42` | 42 | 480 | `length_conf_gate` | 3/400 | 0.8925 | 0.8850 | **0.8975** | +0.0050 | 0.8974 | 0.8377 |
 | `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42` | 42 | 480 | `length_adaptive_soft` | 17/400 | 0.8925 | 0.8850 | **0.8925** | +0.0000 | 0.8925 | 0.8333 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s2025` | 2025 | 400 | `hard_length_route` | 24/400 | 0.9025 | 0.8850 | **0.9075** | +0.0050 | 0.9081 | 0.8785 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s2025` | 2025 | 400 | `length_conf_gate` | 14/400 | 0.9025 | 0.8850 | **0.9100** | +0.0075 | 0.9106 | 0.8837 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s2025` | 2025 | 400 | `length_adaptive_soft` | 24/400 | 0.9025 | 0.8850 | **0.9075** | +0.0050 | 0.9082 | 0.8679 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s2025` | 2025 | 450 | `hard_length_route` | 18/400 | 0.9025 | 0.8850 | **0.9050** | +0.0025 | 0.9058 | 0.8744 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s2025` | 2025 | 450 | `length_conf_gate` | 9/400 | 0.9025 | 0.8850 | **0.9075** | +0.0050 | 0.9082 | 0.8796 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s2025` | 2025 | 450 | `length_adaptive_soft` | 18/400 | 0.9025 | 0.8850 | **0.9050** | +0.0025 | 0.9058 | 0.8638 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s2025` | 2025 | 480 | `hard_length_route` | 17/400 | 0.9025 | 0.8850 | **0.9050** | +0.0025 | 0.9058 | 0.8744 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s2025` | 2025 | 480 | `length_conf_gate` | 8/400 | 0.9025 | 0.8850 | **0.9075** | +0.0050 | 0.9082 | 0.8796 |
+| `Rob512_x_G6_4B_p3_struct_focus_cand_margin_rdrop_len1024_s42_on_rob_s2025` | 2025 | 480 | `length_adaptive_soft` | 17/400 | 0.9025 | 0.8850 | **0.9050** | +0.0025 | 0.9058 | 0.8638 |

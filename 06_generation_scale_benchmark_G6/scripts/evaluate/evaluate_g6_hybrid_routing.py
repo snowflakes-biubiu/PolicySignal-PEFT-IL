@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -126,24 +127,32 @@ def find_candidate_pairs() -> list[dict[str, Any]]:
                     }
                 )
 
-    # 2. G6 新跑出的 max_length=1024 Qwen3-4B 与 RoBERTa (len=512) 配对
+    # 2. G6 新跑出的 max_length=1024 Qwen3-4B 与 RoBERTa (len=512) 配对。
+    # G6_CROSS_SEED=1 时允许跨种子配对（用于估计“最优配对”的上限，报告里需标注）。
+    cross_seed = os.environ.get("G6_CROSS_SEED") == "1"
     if G6_RES.is_dir():
         for q_sp in sorted(G6_RES.glob("G6_qwen3_4b_*__task2_level2/summary.json")):
             q_sum = json.loads(q_sp.read_text(encoding="utf-8"))
-            seed = int(q_sum.get("seed", 42))
+            q_seed = int(q_sum.get("seed", 42))
             pm = q_sum["prompt_mode"]
             lm = q_sum["loss_mode"]
-            rob_dir = G5_RES / f"G5_3_roberta_large_p3_struct_focus_cand_margin_rdrop_hp_acl_1e4_bs16_primary_s{seed}__task2_level2"
-            if not (rob_dir / "predictions.csv").is_file():
-                rob_dir = G5_RES / f"G5_1_roberta_large_p3_struct_focus_cand_margin_rdrop_hp_acl_1e4_bs16_primary_s{seed}__task2_level2"
-            if (rob_dir / "predictions.csv").is_file() and (q_sp.parent / "predictions.csv").is_file():
+            rob_seeds = (13, 42, 2025) if cross_seed else (q_seed,)
+            for rob_seed in rob_seeds:
+                rob_dir = G5_RES / f"G5_3_roberta_large_p3_struct_focus_cand_margin_rdrop_hp_acl_1e4_bs16_primary_s{rob_seed}__task2_level2"
+                if not (rob_dir / "predictions.csv").is_file():
+                    rob_dir = G5_RES / f"G5_1_roberta_large_p3_struct_focus_cand_margin_rdrop_hp_acl_1e4_bs16_primary_s{rob_seed}__task2_level2"
+                if not (rob_dir / "predictions.csv").is_file():
+                    continue
+                if not (q_sp.parent / "predictions.csv").is_file():
+                    continue
+                tag = f"s{q_seed}" if rob_seed == q_seed else f"s{q_seed}_on_rob_s{rob_seed}"
                 pairs.append(
                     {
-                        "pair_id": f"Rob512_x_G6_4B_{pm}_{lm}_len1024_s{seed}",
-                        "seed": seed,
+                        "pair_id": f"Rob512_x_G6_4B_{pm}_{lm}_len1024_{tag}",
+                        "seed": rob_seed,
                         "rob_dir": rob_dir,
                         "qwen_dir": q_sp.parent,
-                        "qwen_desc": f"Qwen3-4B ({pm}+{lm}, len=1024)",
+                        "qwen_desc": f"Qwen3-4B ({pm}+{lm}, len=1024, seed{q_seed})",
                     }
                 )
     return pairs
