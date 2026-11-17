@@ -1,0 +1,66 @@
+{
+  "exp_id": "G6_qwen3_4b_p3_struct_focus_cand_ls_len1024_s42",
+  "stage": "G6-1",
+  "task": "task2_level2",
+  "model_id": "qwen3_4b",
+  "model_label": "Qwen3-4B (BF16 LoRA, len=1024)",
+  "max_length": 1024,
+  "train_truncated_count": 2,
+  "prompt_mode": "p3_struct_focus",
+  "loss_mode": "cand_ls",
+  "hp_id": "hp_g6_1024_eff4",
+  "data_tag": "primary",
+  "data_source": "g3_ssl",
+  "per_class": 500,
+  "seed": 42,
+  "lr": 0.0001,
+  "effective_batch_size": 4,
+  "lora_r": 8,
+  "train_time_sec": 1741.84,
+  "peak_train_vram_gb": 13.146,
+  "eval_time_sec": 25.65,
+  "infer_samples_per_sec": 15.59,
+  "peak_eval_vram_gb": 13.146,
+  "eval_truncated_count": 1,
+  "best_ckpt_step": 750,
+  "accuracy": 0.885,
+  "macro_f1": 0.8852,
+  "cohen_kappa": 0.8467,
+  "train_loss": 1.3748,
+  "labels": [
+    "B",
+    "Y",
+    "C",
+    "G"
+  ],
+  "metrics_detail": {
+    "accuracy": 0.885,
+    "cohen_kappa": 0.8466666666666667,
+    "macro_f1": 0.8851755372131177,
+    "per_class": {
+      "B": {
+        "precision": 0.9484536082474226,
+        "recall": 0.92,
+        "f1": 0.9340101522842639
+      },
+      "Y": {
+        "precision": 0.898989898989899,
+        "recall": 0.89,
+        "f1": 0.8944723618090452
+      },
+      "C": {
+        "precision": 0.8571428571428571,
+        "recall": 0.9,
+        "f1": 0.8780487804878048
+      },
+      "G": {
+        "precision": 0.8383838383838383,
+        "recall": 0.83,
+        "f1": 0.8341708542713568
+      }
+    }
+  },
+  "data_sha": "8733c0e220860f72",
+  "fingerprint": "b942008a427ef71d",
+  "finished_at": "20261117-110706"
+}

@@ -1,0 +1,146 @@
+{
+  "version": "1.0",
+  "phase": "06_generation_scale_benchmark_G6",
+  "stage": "G6",
+  "title": "G6 长上下文无截断验证 (max_length=1024 vs 768/512)",
+  "datasets": {
+    "task1_level1": {
+      "primary": {
+        "data_source": "g3",
+        "per_class": 200,
+        "silver_weight": 1.0,
+        "polish": false
+      }
+    },
+    "task2_level2": {
+      "primary": {
+        "data_source": "g3_ssl",
+        "per_class": 500,
+        "silver_weight": 0.5,
+        "polish": false
+      }
+    }
+  },
+  "hyperparam_profiles": {
+    "hp_g6_1024_eff4": {
+      "lr_peft": 0.0001,
+      "batch_size_peft": 2,
+      "grad_accum_peft": 2,
+      "epochs": 3,
+      "warmup_ratio": 0.1,
+      "weight_decay": 0.05,
+      "lora_r": 8,
+      "lora_alpha": 16,
+      "lora_dropout": 0.05,
+      "target_scope": "attn_mlp",
+      "eval_steps_fraction": 0.25,
+      "effective_batch_peft": 4,
+      "note": "保持有效 batch=4 与 G5 完全一致；为适配 max_length=1024 在 24GB 4090D 上防 OOM，采用 bs=2 x ga=2"
+    }
+  },
+  "loss_modes": {
+    "std_ce": {
+      "description": "标准全词表交叉熵基线（配合 Sub-Epoch 最优 Checkpoint 选择）",
+      "use_candidate_subspace": false,
+      "label_smoothing": 0.0,
+      "margin_weight": 0.0,
+      "margin_value": 0.0,
+      "rdrop_alpha": 0.0
+    },
+    "cand_ls": {
+      "description": "候选标签子空间对齐交叉熵 + K类真实标签平滑 (Label Smoothing=0.10)",
+      "use_candidate_subspace": true,
+      "full_vocab_anchor": 0.15,
+      "label_smoothing": 0.1,
+      "margin_weight": 0.0,
+      "margin_value": 0.0,
+      "rdrop_alpha": 0.0
+    },
+    "cand_margin_rdrop": {
+      "description": "候选子空间平滑 + 易混边界间隔惩罚 + R-Drop（已修复 real_last=attn-2 对齐）",
+      "use_candidate_subspace": true,
+      "full_vocab_anchor": 0.15,
+      "label_smoothing": 0.08,
+      "margin_weight": 0.25,
+      "margin_value": 1.0,
+      "rdrop_alpha": 0.3
+    }
+  },
+  "seed": 42,
+  "g6_runs": {
+    "task1_level1": [
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p2_boundary_sys",
+        "loss_mode": "cand_ls",
+        "hp_id": "hp_g6_1024_eff4",
+        "data_tag": "primary",
+        "g5_baseline_acc": 0.9733
+      },
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p1_compact",
+        "loss_mode": "cand_ls",
+        "hp_id": "hp_g6_1024_eff4",
+        "data_tag": "primary",
+        "g5_baseline_acc": 0.9700
+      },
+      {
+        "model_id": "qwen3_1.7b",
+        "prompt_mode": "p2_boundary_sys",
+        "loss_mode": "cand_ls",
+        "hp_id": "hp_g6_1024_eff4",
+        "data_tag": "primary",
+        "g5_baseline_acc": null
+      }
+    ],
+    "task2_level2": [
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p3_struct_focus",
+        "loss_mode": "cand_ls",
+        "hp_id": "hp_g6_1024_eff4",
+        "data_tag": "primary",
+        "g5_baseline_acc": 0.8700
+      },
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p3_struct_focus",
+        "loss_mode": "cand_margin_rdrop",
+        "hp_id": "hp_g6_1024_eff4",
+        "data_tag": "primary",
+        "g5_baseline_acc": 0.8725
+      },
+      {
+        "model_id": "qwen3_4b",
+        "prompt_mode": "p1_compact",
+        "loss_mode": "std_ce",
+        "hp_id": "hp_g6_1024_eff4",
+        "data_tag": "primary",
+        "g5_baseline_acc": 0.8750
+      }
+    ]
+  },
+  "models": [
+    {
+      "id": "qwen3_1.7b",
+      "label": "Qwen3-1.7B (BF16 LoRA, len=1024)",
+      "runner": "peft",
+      "model": "Qwen/Qwen3-1.7B",
+      "precision": "bf16",
+      "eval_batch_size": 4,
+      "max_length": 1024,
+      "gradient_checkpointing": true
+    },
+    {
+      "id": "qwen3_4b",
+      "label": "Qwen3-4B (BF16 LoRA, len=1024)",
+      "runner": "peft",
+      "model": "Qwen/Qwen3-4B",
+      "precision": "bf16",
+      "eval_batch_size": 4,
+      "max_length": 1024,
+      "gradient_checkpointing": true
+    }
+  ]
+}

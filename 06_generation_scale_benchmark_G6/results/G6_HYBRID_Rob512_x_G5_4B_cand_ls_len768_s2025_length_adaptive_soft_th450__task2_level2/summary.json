@@ -1,0 +1,45 @@
+{
+  "exp_id": "G6_HYBRID_Rob512_x_G5_4B_cand_ls_len768_s2025_length_adaptive_soft_th450",
+  "stage": "G6-Hybrid",
+  "task": "task2_level2",
+  "model_id": "hybrid_rob512_qwen4b (length_adaptive_soft, th=450)",
+  "prompt_mode": "p3_struct_focus",
+  "loss_mode": "length_adaptive_soft",
+  "max_length": 768,
+  "train_truncated_count": 0,
+  "eval_truncated_count": 0,
+  "seed": 2025,
+  "accuracy": 0.905,
+  "macro_f1": 0.9054,
+  "cohen_kappa": 0.8733,
+  "metrics_detail": {
+    "accuracy": 0.905,
+    "cohen_kappa": 0.8733333333333334,
+    "macro_f1": 0.9054239915616993,
+    "per_class": {
+      "B": {
+        "precision": 0.9489795918367347,
+        "recall": 0.93,
+        "f1": 0.9393939393939393
+      },
+      "Y": {
+        "precision": 0.9550561797752809,
+        "recall": 0.85,
+        "f1": 0.8994708994708994
+      },
+      "C": {
+        "precision": 0.900990099009901,
+        "recall": 0.91,
+        "f1": 0.9054726368159204
+      },
+      "G": {
+        "precision": 0.8303571428571429,
+        "recall": 0.93,
+        "f1": 0.8773584905660378
+      }
+    }
+  },
+  "peak_train_vram_gb": 0.0,
+  "train_time_sec": 0.0,
+  "best_ckpt_step": 450
+}
