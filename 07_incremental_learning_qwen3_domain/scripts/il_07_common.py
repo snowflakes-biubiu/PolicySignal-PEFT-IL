@@ -22,7 +22,7 @@ if str(G1G2_SCRIPTS) not in sys.path:
 import benchmark_common as C  # noqa: E402
 import gpu_guard  # noqa: E402
 
-IL07_ROOT = PROJECT_ROOT / "07_incremental_learning_qwen3"
+IL07_ROOT = Path(__file__).resolve().parents[1]
 IL07_CONFIG = IL07_ROOT / "configs" / "il_07_config.json"
 IL07_DATA_ROOT = IL07_ROOT / "data"
 IL07_RESULTS_ROOT = IL07_ROOT / "results"

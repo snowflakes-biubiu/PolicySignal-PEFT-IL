@@ -1,0 +1,968 @@
+{
+  "version": "07.1-v2.3-fourway-refill-weightable",
+  "generated_at": "2026-11-18 09:42:49",
+  "corpus_length_profile": {
+    "era": {
+      "T1_1949_1978": {
+        "total": 16277,
+        "le_450": 15314,
+        "451_767": 665,
+        "ge_768": 298,
+        "ratio_ge_768": 0.0183,
+        "long_candidates": 248,
+        "refill_candidates": 450
+      },
+      "T2_1979_1992": {
+        "total": 208575,
+        "le_450": 195913,
+        "451_767": 8362,
+        "ge_768": 4300,
+        "ratio_ge_768": 0.0206,
+        "long_candidates": 360,
+        "refill_candidates": 450
+      },
+      "T3_1993_2002": {
+        "total": 396065,
+        "le_450": 370354,
+        "451_767": 17124,
+        "ge_768": 8587,
+        "ratio_ge_768": 0.0217,
+        "long_candidates": 360,
+        "refill_candidates": 450
+      },
+      "T4_2003_2012": {
+        "total": 910054,
+        "le_450": 832244,
+        "451_767": 49133,
+        "ge_768": 28677,
+        "ratio_ge_768": 0.0315,
+        "long_candidates": 360,
+        "refill_candidates": 450
+      },
+      "T5_2013_2023": {
+        "total": 1107948,
+        "le_450": 1005087,
+        "451_767": 67210,
+        "ge_768": 35651,
+        "ratio_ge_768": 0.0322,
+        "long_candidates": 360,
+        "refill_candidates": 450
+      }
+    },
+    "domain": {
+      "公共安全与应急管理": {
+        "total": 111781,
+        "le_450": 102476,
+        "451_767": 6388,
+        "ge_768": 2917,
+        "ratio_ge_768": 0.0261,
+        "long_candidates": 360,
+        "refill_candidates": 450
+      },
+      "农业与农村": {
+        "total": 180120,
+        "le_450": 158010,
+        "451_767": 13894,
+        "ge_768": 8216,
+        "ratio_ge_768": 0.0456,
+        "long_candidates": 341,
+        "refill_candidates": 450
+      },
+      "卫生健康与食药": {
+        "total": 215584,
+        "le_450": 190444,
+        "451_767": 16327,
+        "ge_768": 8813,
+        "ratio_ge_768": 0.0409,
+        "long_candidates": 352,
+        "refill_candidates": 450
+      },
+      "教育": {
+        "total": 156352,
+        "le_450": 140954,
+        "451_767": 9872,
+        "ge_768": 5526,
+        "ratio_ge_768": 0.0353,
+        "long_candidates": 344,
+        "refill_candidates": 450
+      },
+      "经济与财税金融": {
+        "total": 786890,
+        "le_450": 735410,
+        "451_767": 33290,
+        "ge_768": 18190,
+        "ratio_ge_768": 0.0231,
+        "long_candidates": 360,
+        "refill_candidates": 450
+      },
+      "自然资源与生态环境": {
+        "total": 178290,
+        "le_450": 162695,
+        "451_767": 10562,
+        "ge_768": 5033,
+        "ratio_ge_768": 0.0282,
+        "long_candidates": 360,
+        "refill_candidates": 450
+      }
+    }
+  },
+  "streams": {
+    "temporal": {
+      "T1_1949_1978": {
+        "train": {
+          "n": 549,
+          "per_class": {
+            "W": 200,
+            "R": 149,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 15,
+            "R": 5,
+            "N": 1
+          },
+          "counts": {
+            "human_gold": 21,
+            "triple_consensus": 429,
+            "dual_teacher_relabeled": 7,
+            "human_adjudicated": 0,
+            "fallback_other": 92,
+            "dropped_top2_ambiguous": 25,
+            "conflict_exported": 149,
+            "refilled_from_corpus": 95,
+            "n_ge_768": 12
+          },
+          "ratios": {
+            "gold_ratio": 0.0383,
+            "triple_ratio": 0.7814,
+            "relabel_ratio": 0.0128,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0219,
+            "mean_sample_weight": 0.851
+          },
+          "by_source": {
+            "human_gold": 21,
+            "triple_consensus": 429,
+            "qwen4b_verified": 92,
+            "dual_teacher_relabeled": 7
+          }
+        },
+        "test": {
+          "n": 213,
+          "per_class": {
+            "W": 95,
+            "R": 50,
+            "N": 68
+          },
+          "gold_per_class": {
+            "W": 11,
+            "R": 1,
+            "N": 0
+          },
+          "counts": {
+            "human_gold": 12,
+            "triple_consensus": 157,
+            "dual_teacher_relabeled": 10,
+            "human_adjudicated": 0,
+            "fallback_other": 34,
+            "dropped_top2_ambiguous": 7,
+            "conflict_exported": 73,
+            "refilled_from_corpus": 10,
+            "n_ge_768": 6
+          },
+          "ratios": {
+            "gold_ratio": 0.0563,
+            "triple_ratio": 0.7371,
+            "relabel_ratio": 0.0469,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0282,
+            "mean_sample_weight": 0.8484
+          },
+          "by_source": {
+            "human_gold": 12,
+            "triple_consensus": 157,
+            "qwen4b_verified": 34,
+            "dual_teacher_relabeled": 10
+          }
+        }
+      },
+      "T2_1979_1992": {
+        "train": {
+          "n": 600,
+          "per_class": {
+            "W": 200,
+            "R": 200,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 36,
+            "R": 26,
+            "N": 23
+          },
+          "counts": {
+            "human_gold": 85,
+            "triple_consensus": 447,
+            "dual_teacher_relabeled": 15,
+            "human_adjudicated": 0,
+            "fallback_other": 53,
+            "dropped_top2_ambiguous": 24,
+            "conflict_exported": 118,
+            "refilled_from_corpus": 74,
+            "n_ge_768": 12
+          },
+          "ratios": {
+            "gold_ratio": 0.1417,
+            "triple_ratio": 0.745,
+            "relabel_ratio": 0.025,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.02,
+            "mean_sample_weight": 0.8827
+          },
+          "by_source": {
+            "human_gold": 85,
+            "triple_consensus": 447,
+            "dual_teacher_relabeled": 15,
+            "qwen4b_verified": 53
+          }
+        },
+        "test": {
+          "n": 259,
+          "per_class": {
+            "W": 100,
+            "R": 61,
+            "N": 98
+          },
+          "gold_per_class": {
+            "W": 25,
+            "R": 8,
+            "N": 15
+          },
+          "counts": {
+            "human_gold": 48,
+            "triple_consensus": 188,
+            "dual_teacher_relabeled": 3,
+            "human_adjudicated": 0,
+            "fallback_other": 20,
+            "dropped_top2_ambiguous": 10,
+            "conflict_exported": 66,
+            "refilled_from_corpus": 23,
+            "n_ge_768": 6
+          },
+          "ratios": {
+            "gold_ratio": 0.1853,
+            "triple_ratio": 0.7259,
+            "relabel_ratio": 0.0116,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0232,
+            "mean_sample_weight": 0.8931
+          },
+          "by_source": {
+            "human_gold": 48,
+            "triple_consensus": 188,
+            "dual_teacher_relabeled": 3,
+            "qwen4b_verified": 20
+          }
+        }
+      },
+      "T3_1993_2002": {
+        "train": {
+          "n": 600,
+          "per_class": {
+            "W": 200,
+            "R": 200,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 49,
+            "R": 39,
+            "N": 26
+          },
+          "counts": {
+            "human_gold": 114,
+            "triple_consensus": 450,
+            "dual_teacher_relabeled": 2,
+            "human_adjudicated": 0,
+            "fallback_other": 34,
+            "dropped_top2_ambiguous": 17,
+            "conflict_exported": 113,
+            "refilled_from_corpus": 41,
+            "n_ge_768": 12
+          },
+          "ratios": {
+            "gold_ratio": 0.19,
+            "triple_ratio": 0.75,
+            "relabel_ratio": 0.0033,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.02,
+            "mean_sample_weight": 0.9013
+          },
+          "by_source": {
+            "human_gold": 114,
+            "triple_consensus": 450,
+            "qwen4b_verified": 34,
+            "dual_teacher_relabeled": 2
+          }
+        },
+        "test": {
+          "n": 290,
+          "per_class": {
+            "W": 100,
+            "R": 90,
+            "N": 100
+          },
+          "gold_per_class": {
+            "W": 28,
+            "R": 17,
+            "N": 18
+          },
+          "counts": {
+            "human_gold": 63,
+            "triple_consensus": 210,
+            "dual_teacher_relabeled": 1,
+            "human_adjudicated": 0,
+            "fallback_other": 16,
+            "dropped_top2_ambiguous": 14,
+            "conflict_exported": 57,
+            "refilled_from_corpus": 12,
+            "n_ge_768": 6
+          },
+          "ratios": {
+            "gold_ratio": 0.2172,
+            "triple_ratio": 0.7241,
+            "relabel_ratio": 0.0034,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0207,
+            "mean_sample_weight": 0.9045
+          },
+          "by_source": {
+            "human_gold": 63,
+            "triple_consensus": 210,
+            "dual_teacher_relabeled": 1,
+            "qwen4b_verified": 16
+          }
+        }
+      },
+      "T4_2003_2012": {
+        "train": {
+          "n": 600,
+          "per_class": {
+            "W": 200,
+            "R": 200,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 57,
+            "R": 43,
+            "N": 47
+          },
+          "counts": {
+            "human_gold": 147,
+            "triple_consensus": 439,
+            "dual_teacher_relabeled": 2,
+            "human_adjudicated": 0,
+            "fallback_other": 12,
+            "dropped_top2_ambiguous": 29,
+            "conflict_exported": 105,
+            "refilled_from_corpus": 50,
+            "n_ge_768": 18
+          },
+          "ratios": {
+            "gold_ratio": 0.245,
+            "triple_ratio": 0.7317,
+            "relabel_ratio": 0.0033,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.03,
+            "mean_sample_weight": 0.9178
+          },
+          "by_source": {
+            "human_gold": 147,
+            "triple_consensus": 439,
+            "dual_teacher_relabeled": 2,
+            "qwen4b_verified": 12
+          }
+        },
+        "test": {
+          "n": 286,
+          "per_class": {
+            "W": 100,
+            "R": 86,
+            "N": 100
+          },
+          "gold_per_class": {
+            "W": 30,
+            "R": 20,
+            "N": 18
+          },
+          "counts": {
+            "human_gold": 68,
+            "triple_consensus": 209,
+            "dual_teacher_relabeled": 0,
+            "human_adjudicated": 0,
+            "fallback_other": 9,
+            "dropped_top2_ambiguous": 13,
+            "conflict_exported": 54,
+            "refilled_from_corpus": 13,
+            "n_ge_768": 9
+          },
+          "ratios": {
+            "gold_ratio": 0.2378,
+            "triple_ratio": 0.7308,
+            "relabel_ratio": 0.0,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0315,
+            "mean_sample_weight": 0.9143
+          },
+          "by_source": {
+            "human_gold": 68,
+            "triple_consensus": 209,
+            "qwen4b_verified": 9
+          }
+        }
+      },
+      "T5_2013_2023": {
+        "train": {
+          "n": 600,
+          "per_class": {
+            "W": 200,
+            "R": 200,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 80,
+            "R": 68,
+            "N": 80
+          },
+          "counts": {
+            "human_gold": 228,
+            "triple_consensus": 360,
+            "dual_teacher_relabeled": 0,
+            "human_adjudicated": 0,
+            "fallback_other": 12,
+            "dropped_top2_ambiguous": 19,
+            "conflict_exported": 97,
+            "refilled_from_corpus": 29,
+            "n_ge_768": 18
+          },
+          "ratios": {
+            "gold_ratio": 0.38,
+            "triple_ratio": 0.6,
+            "relabel_ratio": 0.0,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.03,
+            "mean_sample_weight": 0.932
+          },
+          "by_source": {
+            "human_gold": 228,
+            "triple_consensus": 360,
+            "qwen4b_verified": 12
+          }
+        },
+        "test": {
+          "n": 300,
+          "per_class": {
+            "W": 100,
+            "R": 100,
+            "N": 100
+          },
+          "gold_per_class": {
+            "W": 40,
+            "R": 39,
+            "N": 40
+          },
+          "counts": {
+            "human_gold": 119,
+            "triple_consensus": 181,
+            "dual_teacher_relabeled": 0,
+            "human_adjudicated": 0,
+            "fallback_other": 0,
+            "dropped_top2_ambiguous": 13,
+            "conflict_exported": 49,
+            "refilled_from_corpus": 7,
+            "n_ge_768": 9
+          },
+          "ratios": {
+            "gold_ratio": 0.3967,
+            "triple_ratio": 0.6033,
+            "relabel_ratio": 0.0,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.03,
+            "mean_sample_weight": 0.9397
+          },
+          "by_source": {
+            "human_gold": 119,
+            "triple_consensus": 181
+          }
+        }
+      }
+    },
+    "domain": {
+      "D1_经济与财税金融": {
+        "train": {
+          "n": 600,
+          "per_class": {
+            "W": 200,
+            "R": 200,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 70,
+            "R": 60,
+            "N": 50
+          },
+          "counts": {
+            "human_gold": 180,
+            "triple_consensus": 408,
+            "dual_teacher_relabeled": 2,
+            "human_adjudicated": 0,
+            "fallback_other": 10,
+            "dropped_top2_ambiguous": 21,
+            "conflict_exported": 99,
+            "refilled_from_corpus": 33,
+            "n_ge_768": 15
+          },
+          "ratios": {
+            "gold_ratio": 0.3,
+            "triple_ratio": 0.68,
+            "relabel_ratio": 0.0033,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.025,
+            "mean_sample_weight": 0.9243
+          },
+          "by_source": {
+            "human_gold": 180,
+            "triple_consensus": 408,
+            "dual_teacher_relabeled": 2,
+            "qwen4b_verified": 10
+          }
+        },
+        "test": {
+          "n": 295,
+          "per_class": {
+            "W": 100,
+            "R": 95,
+            "N": 100
+          },
+          "gold_per_class": {
+            "W": 35,
+            "R": 25,
+            "N": 21
+          },
+          "counts": {
+            "human_gold": 81,
+            "triple_consensus": 193,
+            "dual_teacher_relabeled": 4,
+            "human_adjudicated": 0,
+            "fallback_other": 17,
+            "dropped_top2_ambiguous": 8,
+            "conflict_exported": 48,
+            "refilled_from_corpus": 5,
+            "n_ge_768": 7
+          },
+          "ratios": {
+            "gold_ratio": 0.2746,
+            "triple_ratio": 0.6542,
+            "relabel_ratio": 0.0136,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0237,
+            "mean_sample_weight": 0.9075
+          },
+          "by_source": {
+            "human_gold": 81,
+            "triple_consensus": 193,
+            "qwen4b_verified": 17,
+            "dual_teacher_relabeled": 4
+          }
+        }
+      },
+      "D2_教育": {
+        "train": {
+          "n": 600,
+          "per_class": {
+            "W": 200,
+            "R": 200,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 15,
+            "R": 5,
+            "N": 3
+          },
+          "counts": {
+            "human_gold": 23,
+            "triple_consensus": 540,
+            "dual_teacher_relabeled": 9,
+            "human_adjudicated": 0,
+            "fallback_other": 28,
+            "dropped_top2_ambiguous": 13,
+            "conflict_exported": 101,
+            "refilled_from_corpus": 113,
+            "n_ge_768": 21
+          },
+          "ratios": {
+            "gold_ratio": 0.0383,
+            "triple_ratio": 0.9,
+            "relabel_ratio": 0.015,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.035,
+            "mean_sample_weight": 0.8868
+          },
+          "by_source": {
+            "human_gold": 23,
+            "triple_consensus": 540,
+            "dual_teacher_relabeled": 9,
+            "qwen4b_verified": 28
+          }
+        },
+        "test": {
+          "n": 226,
+          "per_class": {
+            "W": 100,
+            "R": 65,
+            "N": 61
+          },
+          "gold_per_class": {
+            "W": 14,
+            "R": 4,
+            "N": 3
+          },
+          "counts": {
+            "human_gold": 21,
+            "triple_consensus": 170,
+            "dual_teacher_relabeled": 6,
+            "human_adjudicated": 0,
+            "fallback_other": 29,
+            "dropped_top2_ambiguous": 6,
+            "conflict_exported": 36,
+            "refilled_from_corpus": 28,
+            "n_ge_768": 12
+          },
+          "ratios": {
+            "gold_ratio": 0.0929,
+            "triple_ratio": 0.7522,
+            "relabel_ratio": 0.0265,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0531,
+            "mean_sample_weight": 0.8655
+          },
+          "by_source": {
+            "human_gold": 21,
+            "triple_consensus": 170,
+            "dual_teacher_relabeled": 6,
+            "qwen4b_verified": 29
+          }
+        }
+      },
+      "D3_卫生健康与食药": {
+        "train": {
+          "n": 569,
+          "per_class": {
+            "W": 200,
+            "R": 169,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 18,
+            "R": 7,
+            "N": 8
+          },
+          "counts": {
+            "human_gold": 33,
+            "triple_consensus": 487,
+            "dual_teacher_relabeled": 14,
+            "human_adjudicated": 0,
+            "fallback_other": 35,
+            "dropped_top2_ambiguous": 11,
+            "conflict_exported": 124,
+            "refilled_from_corpus": 100,
+            "n_ge_768": 24
+          },
+          "ratios": {
+            "gold_ratio": 0.058,
+            "triple_ratio": 0.8559,
+            "relabel_ratio": 0.0246,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0422,
+            "mean_sample_weight": 0.8824
+          },
+          "by_source": {
+            "human_gold": 33,
+            "triple_consensus": 487,
+            "dual_teacher_relabeled": 14,
+            "qwen4b_verified": 35
+          }
+        },
+        "test": {
+          "n": 218,
+          "per_class": {
+            "W": 100,
+            "R": 40,
+            "N": 78
+          },
+          "gold_per_class": {
+            "W": 19,
+            "R": 2,
+            "N": 9
+          },
+          "counts": {
+            "human_gold": 30,
+            "triple_consensus": 167,
+            "dual_teacher_relabeled": 4,
+            "human_adjudicated": 0,
+            "fallback_other": 17,
+            "dropped_top2_ambiguous": 4,
+            "conflict_exported": 42,
+            "refilled_from_corpus": 17,
+            "n_ge_768": 12
+          },
+          "ratios": {
+            "gold_ratio": 0.1376,
+            "triple_ratio": 0.7661,
+            "relabel_ratio": 0.0183,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.055,
+            "mean_sample_weight": 0.8867
+          },
+          "by_source": {
+            "human_gold": 30,
+            "triple_consensus": 167,
+            "dual_teacher_relabeled": 4,
+            "qwen4b_verified": 17
+          }
+        }
+      },
+      "D4_农业与农村": {
+        "train": {
+          "n": 588,
+          "per_class": {
+            "W": 200,
+            "R": 188,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 17,
+            "R": 6,
+            "N": 7
+          },
+          "counts": {
+            "human_gold": 30,
+            "triple_consensus": 520,
+            "dual_teacher_relabeled": 0,
+            "human_adjudicated": 0,
+            "fallback_other": 38,
+            "dropped_top2_ambiguous": 17,
+            "conflict_exported": 110,
+            "refilled_from_corpus": 116,
+            "n_ge_768": 26
+          },
+          "ratios": {
+            "gold_ratio": 0.051,
+            "triple_ratio": 0.8844,
+            "relabel_ratio": 0.0,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0442,
+            "mean_sample_weight": 0.8857
+          },
+          "by_source": {
+            "human_gold": 30,
+            "triple_consensus": 520,
+            "qwen4b_verified": 38
+          }
+        },
+        "test": {
+          "n": 221,
+          "per_class": {
+            "W": 100,
+            "R": 45,
+            "N": 76
+          },
+          "gold_per_class": {
+            "W": 13,
+            "R": 3,
+            "N": 3
+          },
+          "counts": {
+            "human_gold": 19,
+            "triple_consensus": 181,
+            "dual_teacher_relabeled": 8,
+            "human_adjudicated": 0,
+            "fallback_other": 13,
+            "dropped_top2_ambiguous": 4,
+            "conflict_exported": 45,
+            "refilled_from_corpus": 16,
+            "n_ge_768": 12
+          },
+          "ratios": {
+            "gold_ratio": 0.086,
+            "triple_ratio": 0.819,
+            "relabel_ratio": 0.0362,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0543,
+            "mean_sample_weight": 0.8837
+          },
+          "by_source": {
+            "human_gold": 19,
+            "triple_consensus": 181,
+            "dual_teacher_relabeled": 8,
+            "qwen4b_verified": 13
+          }
+        }
+      },
+      "D5_自然资源与生态环境": {
+        "train": {
+          "n": 562,
+          "per_class": {
+            "W": 200,
+            "R": 162,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 18,
+            "R": 8,
+            "N": 1
+          },
+          "counts": {
+            "human_gold": 27,
+            "triple_consensus": 478,
+            "dual_teacher_relabeled": 17,
+            "human_adjudicated": 0,
+            "fallback_other": 40,
+            "dropped_top2_ambiguous": 12,
+            "conflict_exported": 125,
+            "refilled_from_corpus": 93,
+            "n_ge_768": 18
+          },
+          "ratios": {
+            "gold_ratio": 0.048,
+            "triple_ratio": 0.8505,
+            "relabel_ratio": 0.0302,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.032,
+            "mean_sample_weight": 0.8774
+          },
+          "by_source": {
+            "human_gold": 27,
+            "triple_consensus": 478,
+            "dual_teacher_relabeled": 17,
+            "qwen4b_verified": 40
+          }
+        },
+        "test": {
+          "n": 224,
+          "per_class": {
+            "W": 100,
+            "R": 69,
+            "N": 55
+          },
+          "gold_per_class": {
+            "W": 17,
+            "R": 7,
+            "N": 3
+          },
+          "counts": {
+            "human_gold": 27,
+            "triple_consensus": 168,
+            "dual_teacher_relabeled": 7,
+            "human_adjudicated": 0,
+            "fallback_other": 22,
+            "dropped_top2_ambiguous": 6,
+            "conflict_exported": 42,
+            "refilled_from_corpus": 11,
+            "n_ge_768": 9
+          },
+          "ratios": {
+            "gold_ratio": 0.1205,
+            "triple_ratio": 0.75,
+            "relabel_ratio": 0.0312,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0402,
+            "mean_sample_weight": 0.8763
+          },
+          "by_source": {
+            "human_gold": 27,
+            "triple_consensus": 168,
+            "dual_teacher_relabeled": 7,
+            "qwen4b_verified": 22
+          }
+        }
+      },
+      "D6_公共安全与应急管理": {
+        "train": {
+          "n": 565,
+          "per_class": {
+            "W": 200,
+            "R": 165,
+            "N": 200
+          },
+          "gold_per_class": {
+            "W": 14,
+            "R": 3,
+            "N": 4
+          },
+          "counts": {
+            "human_gold": 21,
+            "triple_consensus": 495,
+            "dual_teacher_relabeled": 12,
+            "human_adjudicated": 0,
+            "fallback_other": 37,
+            "dropped_top2_ambiguous": 25,
+            "conflict_exported": 129,
+            "refilled_from_corpus": 110,
+            "n_ge_768": 15
+          },
+          "ratios": {
+            "gold_ratio": 0.0372,
+            "triple_ratio": 0.8761,
+            "relabel_ratio": 0.0212,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0265,
+            "mean_sample_weight": 0.8798
+          },
+          "by_source": {
+            "human_gold": 21,
+            "triple_consensus": 495,
+            "dual_teacher_relabeled": 12,
+            "qwen4b_verified": 37
+          }
+        },
+        "test": {
+          "n": 183,
+          "per_class": {
+            "W": 98,
+            "R": 38,
+            "N": 47
+          },
+          "gold_per_class": {
+            "W": 14,
+            "R": 3,
+            "N": 4
+          },
+          "counts": {
+            "human_gold": 21,
+            "triple_consensus": 129,
+            "dual_teacher_relabeled": 5,
+            "human_adjudicated": 0,
+            "fallback_other": 28,
+            "dropped_top2_ambiguous": 8,
+            "conflict_exported": 46,
+            "refilled_from_corpus": 9,
+            "n_ge_768": 9
+          },
+          "ratios": {
+            "gold_ratio": 0.1148,
+            "triple_ratio": 0.7049,
+            "relabel_ratio": 0.0273,
+            "manual_ratio": 0.0,
+            "ge_768_ratio": 0.0492,
+            "mean_sample_weight": 0.8601
+          },
+          "by_source": {
+            "human_gold": 21,
+            "triple_consensus": 129,
+            "dual_teacher_relabeled": 5,
+            "qwen4b_verified": 28
+          }
+        }
+      }
+    }
+  }
+}

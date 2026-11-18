@@ -1,0 +1,217 @@
+{
+  "version": "2.2",
+  "phase": "07_incremental_learning_qwen3",
+  "title": "07 期：四分法双师清洗 + Top-2模糊剔除 + LV1/LV2(W)均衡金标锚定 + 全片长文本还原 (07-1) 与持续学习 (07-2)",
+  "seed": 42,
+  "seeds": [
+    13,
+    42,
+    2025
+  ],
+  "default_task": "task1_level1",
+  "tasks": {
+    "task1_level1": {
+      "labels": [
+        "W",
+        "R",
+        "N"
+      ],
+      "prompt_mode": "p2_boundary_sys",
+      "loss_mode": "cand_ls",
+      "max_length_peft": 1024,
+      "batch_size_peft": 2,
+      "grad_accum_peft": 2,
+      "quotas": {
+        "train_per_class": 200,
+        "test_per_class": 100
+      }
+    },
+    "task2_level2": {
+      "labels": [
+        "B",
+        "Y",
+        "C",
+        "G"
+      ],
+      "prompt_mode": "p3_struct_focus",
+      "loss_mode_peft": "cand_ls",
+      "loss_mode_encoder": "cand_margin_rdrop",
+      "max_length_peft": 1024,
+      "batch_size_peft": 2,
+      "grad_accum_peft": 2,
+      "quotas": {
+        "train_per_class": 150,
+        "test_per_class": 60
+      }
+    }
+  },
+  "length_backfill": {
+    "enabled": true,
+    "long_min_chars": 768,
+    "long_max_chars": 2400,
+    "use_natural_corpus_ratio": true,
+    "min_long_per_class_train": 4,
+    "min_long_per_class_test": 2,
+    "max_long_ratio_cap": 0.25
+  },
+  "cleaning": {
+    "triple_agree_min_prob": 0.75,
+    "dual_teacher_relabel_min_p1": 0.85,
+    "dual_teacher_relabel_min_mean": 0.88,
+    "ambiguous_top2_min_p2": 0.22,
+    "ambiguous_top2_max_margin": 0.4,
+    "gold_sample_weight": 1.0,
+    "manual_adjudicated_weight": 1.0,
+    "triple_consensus_weight": 0.9,
+    "relabeled_sample_weight": 0.7
+  },
+  "gold_anchoring": {
+    "include_level2_as_W": true,
+    "max_gold_ratio_per_class": 0.4,
+    "align_W_gold_to_RN_max_plus": 10,
+    "enforce_train_test_doc_disjoint": true,
+    "export_excess_l2_w_to_replay_pool": true,
+    "export_global_gold_anchor_test": true
+  },
+  "loss_modes": {
+    "std_ce": {
+      "use_candidate_subspace": false,
+      "label_smoothing": 0.0,
+      "margin_weight": 0.0,
+      "margin_value": 0.0,
+      "rdrop_alpha": 0.0
+    },
+    "cand_ls": {
+      "use_candidate_subspace": true,
+      "full_vocab_anchor": 0.15,
+      "label_smoothing": 0.1,
+      "margin_weight": 0.0,
+      "margin_value": 0.0,
+      "rdrop_alpha": 0.0
+    },
+    "cand_margin_rdrop": {
+      "use_candidate_subspace": true,
+      "full_vocab_anchor": 0.15,
+      "label_smoothing": 0.08,
+      "margin_weight": 0.25,
+      "margin_value": 1.0,
+      "rdrop_alpha": 0.3
+    }
+  },
+  "continual": {
+    "epochs": 3,
+    "lr_peft": 0.0001,
+    "lr_encoder": 2e-05,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.05,
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "target_scope": "attn_mlp",
+    "eval_steps_fraction": 0.5,
+    "ewc_lambda": 100.0,
+    "ewc_normalize": "mean",
+    "replay_per_task": 60,
+    "replay_mode": "clean_priority",
+    "hybrid_threshold": 400,
+    "hybrid_short_rob_weight": 0.75,
+    "hybrid_long_rob_weight": 0.25
+  },
+  "teachers": {
+    "encoder": {
+      "id": "roberta_large",
+      "model": "hfl/chinese-roberta-wwm-ext-large",
+      "precision": "bf16",
+      "lr": 2e-05,
+      "batch_size": 8,
+      "grad_accum": 1,
+      "eval_batch_size": 32,
+      "max_length": 512
+    },
+    "decoder": {
+      "id": "qwen3_4b",
+      "model": "Qwen/Qwen3-4B",
+      "precision": "bf16",
+      "lr": 0.0001,
+      "batch_size": 2,
+      "grad_accum": 2,
+      "eval_batch_size": 4,
+      "max_length": 1024,
+      "gradient_checkpointing": true
+    }
+  },
+  "models": [
+    {
+      "id": "qwen3_4b",
+      "label": "Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",
+      "runner": "peft",
+      "model": "Qwen/Qwen3-4B",
+      "precision": "bf16",
+      "lr": 0.0001,
+      "batch_size": 2,
+      "grad_accum": 2,
+      "eval_batch_size": 4,
+      "max_length": 1024,
+      "gradient_checkpointing": true
+    },
+    {
+      "id": "roberta_large",
+      "label": "RoBERTa-large (0.33B 全参, len=512 判别式对照与短文本路由)",
+      "runner": "encoder",
+      "model": "hfl/chinese-roberta-wwm-ext-large",
+      "precision": "bf16",
+      "lr": 2e-05,
+      "batch_size": 8,
+      "grad_accum": 1,
+      "eval_batch_size": 16,
+      "max_length": 512,
+      "gradient_checkpointing": false
+    },
+    {
+      "id": "qwen3_1.7b",
+      "label": "Qwen3-1.7B (BF16 LoRA r=8, len=1024 轻量生成式对照)",
+      "runner": "peft",
+      "model": "Qwen/Qwen3-1.7B",
+      "precision": "bf16",
+      "lr": 0.0001,
+      "batch_size": 2,
+      "grad_accum": 2,
+      "eval_batch_size": 4,
+      "max_length": 1024,
+      "gradient_checkpointing": true
+    }
+  ],
+  "streams": {
+    "temporal": {
+      "title": "时间增量 (T1–T5)",
+      "stage05_dir": "05_incremental_learning_time/data/temporal",
+      "tasks": {
+        "1": {
+          "name": "T1_1949_1978",
+          "start": 1949,
+          "end": 1978
+        },
+        "2": {
+          "name": "T2_1979_1992",
+          "start": 1979,
+          "end": 1992
+        },
+        "3": {
+          "name": "T3_1993_2002",
+          "start": 1993,
+          "end": 2002
+        },
+        "4": {
+          "name": "T4_2003_2012",
+          "start": 2003,
+          "end": 2012
+        },
+        "5": {
+          "name": "T5_2013_2023",
+          "start": 2013,
+          "end": 2023
+        }
+      }
+    }
+  }
+}

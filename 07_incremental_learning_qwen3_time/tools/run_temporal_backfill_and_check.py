@@ -70,7 +70,7 @@ def main() -> int:
     ap.add_argument("--confirmed", required=True, help="已确认标注 CSV (temporal_test_confirmed_for_T1_T5.csv)")
     ap.add_argument("--uncertain", default=None, help="可选：用户终审后的疑难样本 CSV (temporal_test_uncertain_for_user.csv)")
     ap.add_argument("--build-script", default="scripts/prepare/build_07_gold_clean_datasets.py")
-    ap.add_argument("--summary-csv", default="outputs/cleaning/cleaning_summary_table.csv")
+    ap.add_argument("--summary-csv", default="data/cleaning_summary_table.csv")
     ap.add_argument("--refill-limit", type=int, default=400)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()

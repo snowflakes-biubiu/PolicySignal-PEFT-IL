@@ -1,49 +1,77 @@
 # 07-Time：时间增量（T1–T5）训练与评测
 
-> 从 `07_incremental_learning_qwen3` 拆出的**时间流**工作区。领域流见 `../07_incremental_learning_qwen3_domain/`。
-> 代码主体仍复用 `../07_incremental_learning_qwen3/scripts/`，本目录只放时间流专属配置、数据视图和实验记录。
+> **本目录已独立**：代码、配置、数据、报告都在这里，不再依赖 `07_incremental_learning_qwen3`（该目录已删除）。
+> 领域流见 `../07_incremental_learning_qwen3_domain/`，两套互不影响，只共用 `assets/07_incremental_learning_qwen3/teachers`（双强 Teacher 缓存）。
 
-## 1. 数据位置
+## 1. 目录结构
 
-| 内容 | 路径 |
-|---|---|
-| 清洗后时间数据 | `data/temporal_clean/`（25 个文件，8.5 MB） |
-| 原始对照池 | `data/temporal_raw/` |
-| 清洗占比 / 长度普查 | `data/cleaning_summary_table.csv`（仅 temporal 10 行）、`data/corpus_length_profile.json` |
-| 人工复核队列 | `data/manual_review_queue_temporal.csv`（948 条） |
-| 人工确认 / 抛弃表 | `temporal_test_confirmed_for_T1_T5.csv`（272 条已回填）、`temporal_test_uncertain_for_user.csv`（27 条，已抛弃） |
-| 回填脚本 | `run_temporal_backfill_and_check.py` |
-| 状态报告 | `T1_T5_DATASET_STATUS.md`、`temporal_status.csv` |
-| 金标锚 / 回放池（两流共用） | `../07_incremental_learning_qwen3/data/gold_anchor_test_l1_l2w.jsonl`、`gold_replay_w_pool.jsonl` |
+```
+07_incremental_learning_qwen3_time/
+├── configs/il_07_config.json          # 只含 streams.temporal
+├── scripts/
+│   ├── il_07_common.py                # IL07_ROOT = 本目录（自适应）
+│   ├── run_07_continual.py            # 训练编排（--stream 默认 both，会自动过滤为 temporal）
+│   ├── prepare/build_07_gold_clean_datasets.py
+│   ├── prepare/recompute_07_weights.py
+│   └── validation/selfcheck_07.py
+├── data/
+│   ├── temporal_clean/                # 25 文件 / 8.5 MB（已回填 272 条）
+│   ├── temporal_raw/
+│   ├── manual_review_queue_temporal.csv
+│   ├── cleaning_summary_table.csv     # 只含 temporal 10 行
+│   ├── cleaning_summary_report.md
+│   ├── corpus_length_profile.json
+│   ├── gold_anchor_test_l1_l2w.jsonl
+│   └── gold_replay_w_pool.jsonl
+├── review/
+│   ├── temporal_test_confirmed_for_T1_T5.csv   # 272 条（已回填）
+│   └── temporal_test_uncertain_for_user.csv    # 27 条（已抛弃）
+├── reports/
+│   ├── T1_T5_DATASET_STATUS.md
+│   └── temporal_status.csv
+├── tools/
+│   └── run_temporal_backfill_and_check.py
+└── logs/
+```
 
-> 主目录 `07_incremental_learning_qwen3/data/temporal_clean` 与 `temporal_raw` 现在是指向本目录的软链（Linux）或 junction（Windows），脚本无需改路径。
+## 2. 当前数据状态
 
-## 2. 回填（人工确认 272 条）
+| 任务 | train | test | 备注 |
+|---|---:|---:|---|
+| T1 | 600 | 279 | R 缺 21 |
+| T2 | 600 | 280 | R 缺 20 |
+| T3 | 600 | 300 | 满 |
+| T4 | 600 | 300 | 满 |
+| T5 | 600 | 300 | 满 |
+
+详见 `reports/T1_T5_DATASET_STATUS.md`。
+
+## 3. 回填（已执行，无需重跑）
 
 ```bash
-cd 07_incremental_learning_qwen3
-python run_temporal_backfill_and_check.py \
-  --confirmed temporal_test_confirmed_for_T1_T5.csv \
+cd 07_incremental_learning_qwen3_time
+python tools/run_temporal_backfill_and_check.py \
+  --confirmed review/temporal_test_confirmed_for_T1_T5.csv \
   --summary-csv data/cleaning_summary_table.csv \
   --refill-limit 400
 ```
 
-- 只传 `--confirmed`，**不传 `--uncertain`** → 27 条疑难样本按“抛弃”处理；
-- 脚本会复用缓存的双强 Teacher，只重跑清洗（约 50 分钟）。
-
-## 3. 只跑时间流的训练
+## 4. 启动时间流全矩阵
 
 ```bash
 cd /root/CAPC-CG-Project-06
 source /root/capc06.env && export HF_HUB_OFFLINE=1
-nohup python 07_incremental_learning_qwen3/scripts/run_07_continual.py \
-  --mode all --stream temporal --max-domain-tasks 6 \
-  --only qwen3_4b roberta_large \
+nohup python 07_incremental_learning_qwen3_time/scripts/run_07_continual.py \
+  --mode all --max-domain-tasks 6 --only qwen3_4b roberta_large \
   > 07_incremental_learning_qwen3_time/logs/run_temporal_all.log 2>&1 &
 ```
 
-5 种方法：`sequential_ft / ewc / clean_replay / adapter_cl / joint`。
+- 5 种方法：`sequential_ft / ewc / clean_replay / adapter_cl / joint`；
+- `--stream` 默认 `both`，但 config 只有 `temporal`，实际只会跑时间流。
 
-## 4. 当前状态
+## 5. 自检
 
-见 `T1_T5_DATASET_STATUS.md`（回填完成后生成）。
+```bash
+python 07_incremental_learning_qwen3_time/scripts/validation/selfcheck_07.py
+python 07_incremental_learning_qwen3_time/scripts/run_07_continual.py --mode plan
+```

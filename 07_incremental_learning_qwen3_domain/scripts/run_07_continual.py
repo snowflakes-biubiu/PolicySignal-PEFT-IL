@@ -582,7 +582,7 @@ def main() -> int:
     args = parser.parse_args()
 
     cfg = I.read_json(args.config)
-    streams = ["temporal", "domain"] if args.stream == "both" else [args.stream]
+    streams = [s for s in (["temporal", "domain"] if args.stream == "both" else [args.stream]) if s in cfg["streams"]]
     models = [m for m in cfg["models"] if not args.only or any(k in m["id"] for k in args.only)]
     jobs = [
         (s, m, meth, sd)
