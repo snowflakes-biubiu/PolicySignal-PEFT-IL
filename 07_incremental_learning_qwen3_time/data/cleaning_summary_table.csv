@@ -1,0 +1,11 @@
+﻿stream,stage,split,n,human_gold,gold_pct,triple_consensus,triple_pct,dual_teacher_relabeled,relabel_pct,human_adjudicated,manual_pct,dropped_top2_ambiguous,conflict_exported,refilled_from_corpus,ge_768_pct,mean_sample_weight
+temporal,T1_1949_1978,train,600,21,3.5,483,80.5,7,1.17,0,0.0,39,149,146,2.0,0.8567
+temporal,T1_1949_1978,test,264,12,4.55,210,79.55,8,3.03,0,0.0,8,71,68,2.27,0.8598
+temporal,T2_1979_1992,train,600,85,14.17,449,74.83,15,2.5,0,0.0,34,118,74,2.0,0.8837
+temporal,T2_1979_1992,test,261,48,18.39,189,72.41,3,1.15,0,0.0,8,66,25,2.3,0.892
+temporal,T3_1993_2002,train,600,114,19.0,450,75.0,2,0.33,0,0.0,23,113,41,2.0,0.9013
+temporal,T3_1993_2002,test,300,63,21.0,217,72.33,1,0.33,0,0.0,17,58,22,2.0,0.9013
+temporal,T4_2003_2012,train,600,147,24.5,439,73.17,2,0.33,0,0.0,32,105,50,3.0,0.9178
+temporal,T4_2003_2012,test,300,68,22.67,226,75.33,0,0.0,0,0.0,17,54,27,3.0,0.9167
+temporal,T5_2013_2023,train,600,228,38.0,360,60.0,0,0.0,0,0.0,25,97,29,3.0,0.932
+temporal,T5_2013_2023,test,300,119,39.67,181,60.33,0,0.0,0,0.0,14,49,7,3.0,0.9397

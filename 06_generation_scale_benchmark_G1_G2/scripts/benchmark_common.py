@@ -296,7 +296,7 @@ def load_base_model(model_name: str, precision: str, gradient_checkpointing: boo
         model = AutoModelForCausalLM.from_pretrained(
             model_name,
             quantization_config=bnb_config,
-            device_map="auto",
+            device_map={"": 0} if torch.cuda.is_available() else None,
             trust_remote_code=True,
         )
         model.config.use_cache = False
@@ -307,18 +307,23 @@ def load_base_model(model_name: str, precision: str, gradient_checkpointing: boo
 
     if precision != "bf16":
         raise ValueError(f"不支持的精度模式: {precision}")
+    # 显式单卡映射：device_map="auto" 在阶段切换后会触发 accelerate 的 meta/offload 设备，
+    # 导致新 adapter 参数落到 meta device 而报 "expected device meta but got cuda:0"。
+    single_gpu_map = {"": 0} if torch.cuda.is_available() else None
     try:
         model = AutoModelForCausalLM.from_pretrained(
             model_name,
             dtype=torch.bfloat16,  # transformers v5 使用 dtype
-            device_map="auto",
+            device_map=single_gpu_map,
+            low_cpu_mem_usage=True,
             trust_remote_code=True,
         )
     except TypeError:  # 兼容 transformers 4.x
         model = AutoModelForCausalLM.from_pretrained(
             model_name,
             torch_dtype=torch.bfloat16,
-            device_map="auto",
+            device_map=single_gpu_map,
+            low_cpu_mem_usage=True,
             trust_remote_code=True,
         )
     model.config.use_cache = False

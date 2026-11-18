@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gc
 import math
 import random
 import sys
@@ -326,7 +327,14 @@ def run_stream_method(
         model = init_fresh_model()
         for stage in range(1, num_tasks + 1):
             if method == "adapter_cl" and stage > 1:
+                # 断开上一阶段 Trainer/optimizer/回调/数据集/临时评估适配器对旧模型的引用，
+                # 否则 del model 后显存不释放，新 adapter 参数会落到 meta device。
+                try:
+                    del trainer, cb, ds, eval_m, base_m
+                except NameError:
+                    pass
                 del model
+                gc.collect()
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
                 model = init_fresh_model()
