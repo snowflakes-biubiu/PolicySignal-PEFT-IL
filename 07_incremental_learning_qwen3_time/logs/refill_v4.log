@@ -1,0 +1,18 @@
+[修正完成] 共原地修复 0 条错标样本
+[诊断] find_corpus() -> /root/CAPC-CG-Project-06/assets/shared/datasets/raw/CAPC-CG_V1.0/data/CN_DOCS_FINAL_complete.parquet
+[全片普查] 流式扫描语料统计分布并构建长文本池 + 常规替补池 (CN_DOCS_FINAL_complete.parquet) ...
+[T1_1949_1978_test] 裁剪多余 N 类 1 条，保持 N=100
+[T1_1949_1978_test] 当前 R=99，需补=1，语料池可用 orig_R1==R 候选=1073
+[金标并池] LV1+LV2(W) 去重后 train=1736 条 {'W': 1359, 'R': 181, 'N': 196}, val=644 条 {'W': 466, 'N': 93, 'R': 85}
+[Teacher] 复用已缓存 G5/G6 最优 L1 Teacher: /root/CAPC-CG-Project-06/assets/07_incremental_learning_qwen3/teachers/teacher_l1_g5opt_roberta_large_len512
+[Teacher] 复用已缓存 G5/G6 最优 L1 Teacher: /root/CAPC-CG-Project-06/assets/07_incremental_learning_qwen3/teachers/teacher_l1_g5opt_qwen3_4b_len1024
+[双师打分] Teacher-A (roberta_large, len=512) 推理 1073 条 ...
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights: 100%|██████████| 393/393 [00:00<00:00, 4732.09it/s]
+[双师打分] Teacher-B (qwen3_4b, len=1024) 推理 1073 条 ...
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:   0%|          | 1/398 [00:00<00:51,  7.73it/s]Loading weights:   4%|▍         | 15/398 [00:00<00:05, 72.98it/s]Loading weights:   9%|▉         | 36/398 [00:00<00:02, 121.48it/s]Loading weights:  14%|█▍        | 55/398 [00:00<00:02, 143.02it/s]Loading weights:  18%|█▊        | 70/398 [00:00<00:02, 135.15it/s]Loading weights:  23%|██▎       | 91/398 [00:00<00:01, 157.39it/s]Loading weights:  27%|██▋       | 108/398 [00:00<00:01, 154.37it/s]Loading weights:  31%|███▏      | 125/398 [00:00<00:01, 154.85it/s]Loading weights:  36%|███▌      | 143/398 [00:01<00:01, 161.84it/s]Loading weights:  40%|████      | 160/398 [00:01<00:01, 155.18it/s]Loading weights:  45%|████▍     | 179/398 [00:01<00:01, 163.24it/s]Loading weights:  49%|████▉     | 196/398 [00:01<00:01, 160.79it/s]Loading weights:  54%|█████▎    | 213/398 [00:01<00:01, 157.26it/s]Loading weights:  58%|█████▊    | 230/398 [00:01<00:01, 160.66it/s]Loading weights:  62%|██████▏   | 247/398 [00:01<00:00, 154.19it/s]Loading weights:  67%|██████▋   | 267/398 [00:01<00:00, 165.84it/s]Loading weights:  71%|███████▏  | 284/398 [00:01<00:00, 162.13it/s]Loading weights:  76%|███████▌  | 301/398 [00:02<00:00, 160.23it/s]Loading weights:  80%|████████  | 319/398 [00:02<00:00, 164.59it/s]Loading weights:  84%|████████▍ | 336/398 [00:02<00:00, 157.39it/s]Loading weights:  89%|████████▉ | 355/398 [00:02<00:00, 166.13it/s]Loading weights:  93%|█████████▎| 372/398 [00:02<00:00, 162.91it/s]Loading weights:  98%|█████████▊| 389/398 [00:02<00:00, 161.02it/s]Loading weights: 100%|██████████| 398/398 [00:02<00:00, 154.49it/s]
+[权重重算完成] 已更新 10 个分片 -> /root/CAPC-CG-Project-06/07_incremental_learning_qwen3_time/data/reweighted_noise_summary.md
+[最终报告生成完成] /root/CAPC-CG-Project-06/07_incremental_learning_qwen3_time/reports/TEMPORAL_FINAL_CLEANING_REPORT.md
+[跨划分泄露检查] train/test overlap = 0
+[T1_1949_1978_test] 候选分档: T1(>=0.75)=287, T2(共识)=143, T3(Qwen>=0.75)=107, T4(Rob>=0.85)=106
+[T1_1949_1978_test] 实际补齐 +1 条 R，当前总数=300
+[T2_1979_1992_test] 当前 R=100，需补=0，语料池可用 orig_R1==R 候选=2000

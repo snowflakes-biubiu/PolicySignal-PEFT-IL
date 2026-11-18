@@ -1,0 +1,10 @@
+[全片普查] 流式扫描语料统计分布并构建长文本池 + 常规替补池 (CN_DOCS_FINAL_complete.parquet) ...
+[T1_1949_1978_test] 当前 R=79，目标=100，需补=21
+Traceback (most recent call last):
+  File "/root/CAPC-CG-Project-06/07_incremental_learning_qwen3_time/scripts/prepare/refill_t1_t2_test_r.py", line 129, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/root/CAPC-CG-Project-06/07_incremental_learning_qwen3_time/scripts/prepare/refill_t1_t2_test_r.py", line 67, in main
+    scored = B.score_with_dual_teachers(era_cands, cfg)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'build_07_gold_clean_datasets' has no attribute 'score_with_dual_teachers'. Did you mean: 'score_records_with_dual_teachers'?

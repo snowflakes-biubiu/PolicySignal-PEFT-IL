@@ -1,0 +1,37 @@
+[need] {'T1_1949_1978': 21, 'T2_1979_1992': 20}
+[scan] rows=200000 pools={'T1_1949_1978': 507, 'T2_1979_1992': 5075}
+[scan] rows=400000 pools={'T1_1949_1978': 1065, 'T2_1979_1992': 6000}
+[scan] rows=600000 pools={'T1_1949_1978': 1067, 'T2_1979_1992': 6000}
+[scan] rows=800000 pools={'T1_1949_1978': 1101, 'T2_1979_1992': 6000}
+[scan] rows=1000000 pools={'T1_1949_1978': 1248, 'T2_1979_1992': 6000}
+[scan] rows=1200000 pools={'T1_1949_1978': 1405, 'T2_1979_1992': 6000}
+[scan] rows=1400000 pools={'T1_1949_1978': 1445, 'T2_1979_1992': 6000}
+[scan] rows=1600000 pools={'T1_1949_1978': 1582, 'T2_1979_1992': 6000}
+[scan] rows=1800000 pools={'T1_1949_1978': 1665, 'T2_1979_1992': 6000}
+[scan] rows=2000000 pools={'T1_1949_1978': 1753, 'T2_1979_1992': 6000}
+[scan] rows=2200000 pools={'T1_1949_1978': 1845, 'T2_1979_1992': 6000}
+[scan] rows=2400000 pools={'T1_1949_1978': 1861, 'T2_1979_1992': 6000}
+[scan] rows=2600000 pools={'T1_1949_1978': 1872, 'T2_1979_1992': 6000}
+[scan] rows=2800000 pools={'T1_1949_1978': 1968, 'T2_1979_1992': 6000}
+[scan] rows=3000000 pools={'T1_1949_1978': 1973, 'T2_1979_1992': 6000}
+[scan] rows=3200000 pools={'T1_1949_1978': 1988, 'T2_1979_1992': 6000}
+[scan] rows=3275474 pools={'T1_1949_1978': 1988, 'T2_1979_1992': 6000}
+[金标并池] LV1+LV2(W) 去重后 train=1736 条 {'W': 1359, 'R': 181, 'N': 196}, val=644 条 {'W': 466, 'N': 93, 'R': 85}
+[Teacher] 复用已缓存 G5/G6 最优 L1 Teacher: /root/CAPC-CG-Project-06/assets/07_incremental_learning_qwen3/teachers/teacher_l1_g5opt_roberta_large_len512
+[Teacher] 复用已缓存 G5/G6 最优 L1 Teacher: /root/CAPC-CG-Project-06/assets/07_incremental_learning_qwen3/teachers/teacher_l1_g5opt_qwen3_4b_len1024
+[双师打分] Teacher-A (roberta_large, len=512) 推理 1988 条 ...
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights: 100%|██████████| 393/393 [00:00<00:00, 5482.15it/s]
+[双师打分] Teacher-B (qwen3_4b, len=1024) 推理 1988 条 ...
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:   0%|          | 1/398 [00:00<00:44,  8.96it/s]Loading weights:   6%|▋         | 25/398 [00:00<00:02, 129.37it/s]Loading weights:  11%|█         | 42/398 [00:00<00:02, 146.68it/s]Loading weights:  15%|█▍        | 59/398 [00:00<00:02, 151.83it/s]Loading weights:  20%|██        | 80/398 [00:00<00:01, 163.47it/s]Loading weights:  24%|██▍       | 97/398 [00:00<00:01, 161.96it/s]Loading weights:  29%|██▊       | 114/398 [00:00<00:01, 160.94it/s]Loading weights:  33%|███▎      | 133/398 [00:00<00:01, 169.00it/s]Loading weights:  38%|███▊      | 150/398 [00:00<00:01, 161.72it/s]Loading weights:  42%|████▏     | 168/398 [00:01<00:01, 164.95it/s]Loading weights:  46%|████▋     | 185/398 [00:01<00:01, 163.09it/s]Loading weights:  51%|█████     | 202/398 [00:01<00:01, 162.48it/s]Loading weights:  55%|█████▌    | 220/398 [00:01<00:01, 167.09it/s]Loading weights:  60%|█████▉    | 237/398 [00:01<00:01, 159.65it/s]Loading weights:  64%|██████▍   | 256/398 [00:01<00:00, 168.16it/s]Loading weights:  69%|██████▊   | 273/398 [00:01<00:00, 163.79it/s]Loading weights:  73%|███████▎  | 291/398 [00:01<00:00, 161.33it/s]Loading weights:  78%|███████▊  | 311/398 [00:01<00:00, 171.88it/s]Loading weights:  83%|████████▎ | 329/398 [00:02<00:00, 171.62it/s]Loading weights:  87%|████████▋ | 347/398 [00:02<00:00, 163.99it/s]Loading weights:  92%|█████████▏| 367/398 [00:02<00:00, 167.63it/s]Loading weights:  97%|█████████▋| 387/398 [00:02<00:00, 163.67it/s]Loading weights: 100%|██████████| 398/398 [00:02<00:00, 163.04it/s]
+[T1_1949_1978] 候选=1988 tier1=0 tier2=0 tier3=0 need=21
+[T1_1949_1978] 实际补入 +0 条 R
+[双师打分] Teacher-A (roberta_large, len=512) 推理 6000 条 ...
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights: 100%|██████████| 393/393 [00:00<00:00, 4677.84it/s]
+[双师打分] Teacher-B (qwen3_4b, len=1024) 推理 6000 条 ...
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:   0%|          | 1/398 [00:00<00:44,  9.01it/s]Loading weights:   6%|▌         | 22/398 [00:00<00:03, 119.68it/s]Loading weights:  10%|▉         | 38/398 [00:00<00:02, 129.87it/s]Loading weights:  15%|█▍        | 59/398 [00:00<00:02, 150.84it/s]Loading weights:  20%|██        | 80/398 [00:00<00:01, 163.09it/s]Loading weights:  24%|██▍       | 97/398 [00:00<00:01, 162.09it/s]Loading weights:  29%|██▊       | 114/398 [00:00<00:01, 162.13it/s]Loading weights:  34%|███▍      | 135/398 [00:00<00:01, 169.68it/s]Loading weights:  38%|███▊      | 152/398 [00:00<00:01, 168.41it/s]Loading weights:  42%|████▏     | 169/398 [00:01<00:01, 166.14it/s]Loading weights:  47%|████▋     | 186/398 [00:01<00:01, 166.90it/s]Loading weights:  51%|█████     | 203/398 [00:01<00:01, 159.12it/s]Loading weights:  56%|█████▌    | 223/398 [00:01<00:01, 170.30it/s]Loading weights:  61%|██████    | 241/398 [00:01<00:00, 169.52it/s]Loading weights:  65%|██████▌   | 259/398 [00:01<00:00, 158.58it/s]Loading weights:  70%|██████▉   | 277/398 [00:01<00:00, 163.23it/s]Loading weights:  74%|███████▍  | 294/398 [00:01<00:00, 163.25it/s]Loading weights:  78%|███████▊  | 312/398 [00:01<00:00, 160.94it/s]Loading weights:  83%|████████▎ | 332/398 [00:02<00:00, 164.90it/s]Loading weights:  88%|████████▊ | 349/398 [00:02<00:00, 164.61it/s]Loading weights:  92%|█████████▏| 366/398 [00:02<00:00, 164.62it/s]Loading weights:  96%|█████████▌| 383/398 [00:02<00:00, 159.91it/s]Loading weights: 100%|██████████| 398/398 [00:02<00:00, 160.63it/s]
+[T2_1979_1992] 候选=6000 tier1=0 tier2=0 tier3=0 need=20
+[T2_1979_1992] 实际补入 +0 条 R
+[added] {'T1_1949_1978': 0, 'T2_1979_1992': 0}
+[权重重算完成] 已更新 10 个分片 -> /root/CAPC-CG-Project-06/07_incremental_learning_qwen3_time/data/reweighted_noise_summary.md
+[最终报告生成完成] /root/CAPC-CG-Project-06/07_incremental_learning_qwen3_time/reports/TEMPORAL_FINAL_CLEANING_REPORT.md
+[跨划分泄露检查] train/test overlap = 0

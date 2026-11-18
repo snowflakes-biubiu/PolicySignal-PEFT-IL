@@ -1,0 +1,24 @@
+[FIX] T1_1949_1978_test.jsonl: R -> N | AUD_079: 撤销机构建议与请示非禁令归N
+[FIX] T1_1949_1978_train.jsonl: W -> N | AUD_108: 办法施行程序性条款归N
+[FIX] T1_1949_1978_train.jsonl: W -> R | AUD_004: 核心为禁止破坏性狩猎工具红线
+[FIX] T1_1949_1978_train.jsonl: R -> N | AUD_109: 旧规定废止程序性条款归N
+[FIX] T1_1949_1978_train.jsonl: R -> N | AUD_029: 考生报考个人义务与手续归N(准则3)
+[FIX] T1_1949_1978_train.jsonl: R -> W | AUD_008: 执法与纪律处分授权归W(准则2)
+[FIX] T2_1979_1992_train.jsonl: W -> N | AUD_078: 仅规定实施日期及另行制定办法归N
+[FIX] T2_1979_1992_train.jsonl: N -> W | AUD_099: 国办批复原则同意并要求降低幅度归W
+[FIX] T3_1993_2002_train.jsonl: N -> R | AUD_064: 停止进口免税商品禁令归R
+[FIX] T3_1993_2002_train.jsonl: N -> R | AUD_050: 不得在一年内再次提出配股申请归R
+[FIX] T5_2013_2023_train.jsonl: R -> W | AUD_026: 政务处分法定后果与处分职权归W(准则2)
+[修正完成] 共原地修复 11 条错标样本
+[诊断] find_corpus() -> /root/CAPC-CG-Project-06/assets/shared/datasets/raw/CAPC-CG_V1.0/data/CN_DOCS_FINAL_complete.parquet
+[全片普查] 流式扫描语料统计分布并构建长文本池 + 常规替补池 (CN_DOCS_FINAL_complete.parquet) ...
+[T1_1949_1978_test] 裁剪多余 N 类 1 条，保持 N=100
+[T1_1949_1978_test] 当前 R=99，需补=1，语料池可用 orig_R1==R 候选=1073
+Traceback (most recent call last):
+  File "/root/CAPC-CG-Project-06/07_incremental_learning_qwen3_time/scripts/prepare/refill_t1_t2_test_r.py", line 134, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/root/CAPC-CG-Project-06/07_incremental_learning_qwen3_time/scripts/prepare/refill_t1_t2_test_r.py", line 75, in main
+    scored = B.score_with_dual_teachers(era_cands, cfg)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'build_07_gold_clean_datasets' has no attribute 'score_with_dual_teachers'. Did you mean: 'score_records_with_dual_teachers'?
