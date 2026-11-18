@@ -1,5 +1,5 @@
 # 07-Time 最终清洗修复与噪声评估报告 (v2.4)
-- 生成时间：2026-11-18 11:26:19
+- 生成时间：2026-11-18 11:51:57
 - 跨 Train/Test 文本泄露检查：重叠数 = **0** (PASS)
 
 ## 1. 新权重体系与噪声降噪效果
@@ -19,8 +19,8 @@
 
 ## 2. 结论与下一步训练指令
 - `T1–T5 train` 均已满额 600（200/200/200），`T3–T5 test` 满额 300，`T1/T2 test` 为 279/280（R 类分别为 79/80）。
-- `human_gold_backfill` 权重已修正为 `1.15`，`qwen4b_verified` 为 `0.78`，`dual_teacher_relabeled` 下调至 `0.65`，加权后有效训练噪声显著低于原始未加权噪声。
+- `human_gold` 权重保持 `1.00`，`human_gold_backfill` 修正为 `0.85`，`qwen4b_verified` 为 `0.78`，`dual_teacher_relabeled` 下调至 `0.65`，加权后有效训练噪声显著低于原始未加权噪声。
 - 可直接启动云端 Temporal 持续学习评测：
 ```bash
-python 07_incremental_learning_qwen3_time/scripts/run_07_continual.py --mode all --only qwen3_4b roberta_large
+python 07_incremental_learning_qwen3/scripts/run_07_continual.py --mode all --stream temporal --only qwen3_4b roberta_large
 ```

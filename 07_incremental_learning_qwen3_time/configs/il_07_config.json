@@ -61,15 +61,15 @@
     "ambiguous_top2_min_p2": 0.22,
     "ambiguous_top2_max_margin": 0.4,
     "gold_sample_weight": 1.0,
-    "manual_adjudicated_weight": 1.05,
+    "manual_adjudicated_weight": 0.95,
     "triple_consensus_weight": 0.9,
     "relabeled_sample_weight": 0.65,
-    "human_gold_backfill_weight": 1.15,
+    "human_gold_backfill_weight": 0.85,
     "qwen4b_verified_weight": 0.78,
     "purity_priors": {
-      "human_gold_backfill": 0.99,
-      "human_adjudicated": 0.985,
-      "human_gold": 0.975,
+      "human_gold_backfill": 0.92,
+      "human_adjudicated": 0.965,
+      "human_gold": 0.98,
       "triple_consensus": 0.955,
       "qwen4b_verified": 0.88,
       "dual_teacher_relabeled": 0.8
@@ -82,7 +82,6 @@
       "T5_2013_2023": 1.0
     },
     "human_sources": [
-      "human_gold_backfill",
       "human_adjudicated",
       "human_gold"
     ]

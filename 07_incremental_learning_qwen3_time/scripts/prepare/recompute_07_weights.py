@@ -2,10 +2,10 @@
 """07-1 零 GPU 阶段权重秒级重算与噪声/纯度重估工具 (v2.4，纯标准库零依赖)。
 
 权重阶梯规划：
-  - human_gold_backfill    : 1.15 (四重验证：人工裁决 + Qwen3-4B + RoBERTa-large + orig_R1)
-  - human_adjudicated      : 1.05 (三方分歧后人工裁决)
-  - human_gold             : 1.00 (原始单次人工金标)
-  - triple_consensus       : 0.90 (三方共识且双师置信 >= 0.75)
+  - human_gold             : 1.00 (论文原生专家精标金标)
+  - human_adjudicated      : 0.95 (人工终审签字)
+  - triple_consensus       : 0.90 (三方高置信一致)
+  - human_gold_backfill    : 0.85 (分歧池经 C1 采信 + AI 规则裁决)
   - qwen4b_verified        : 0.78 (单师高置信 + 原标/规则校验)
   - dual_teacher_relabeled : 0.65 (双师高置信推翻原标，早期误改率相对较高)
 
@@ -33,9 +33,9 @@ DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "il_07_config.json"
 DATA_ROOT = PROJECT_ROOT / "data"
 
 DEFAULT_PURITY = {
-    "human_gold_backfill": 0.990,
-    "human_adjudicated": 0.985,
-    "human_gold": 0.975,
+    "human_gold_backfill": 0.920,
+    "human_adjudicated": 0.965,
+    "human_gold": 0.980,
     "triple_consensus": 0.955,
     "qwen4b_verified": 0.880,
     "dual_teacher_relabeled": 0.800,
@@ -77,8 +77,8 @@ def main() -> int:
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
     c_cfg = cfg["cleaning"]
     src_weights = {
-        "human_gold_backfill": float(c_cfg.get("human_gold_backfill_weight", 1.15)),
-        "human_adjudicated": float(c_cfg.get("manual_adjudicated_weight", 1.05)),
+        "human_gold_backfill": float(c_cfg.get("human_gold_backfill_weight", 0.85)),
+        "human_adjudicated": float(c_cfg.get("manual_adjudicated_weight", 0.95)),
         "human_gold": float(c_cfg.get("gold_sample_weight", 1.00)),
         "triple_consensus": float(c_cfg.get("triple_consensus_weight", 0.90)),
         "qwen4b_verified": float(c_cfg.get("qwen4b_verified_weight", 0.78)),
@@ -89,7 +89,7 @@ def main() -> int:
 
     purity_priors = {k: float(v) for k, v in c_cfg.get("purity_priors", DEFAULT_PURITY).items()}
     stage_factors = {k: float(v) for k, v in c_cfg.get("stage_purity_factors", DEFAULT_STAGE_FACTORS).items()}
-    human_sources = set(c_cfg.get("human_sources", ["human_gold_backfill", "human_adjudicated", "human_gold"]))
+    human_sources = set(c_cfg.get("human_sources", ["human_adjudicated", "human_gold"]))
 
     summary_rows: list[dict[str, Any]] = []
     for stream in ("temporal", "domain"):
