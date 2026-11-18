@@ -723,7 +723,7 @@ def classify_by_four_way_rules(
         **r,
         "label": pq,
         "label_source": "qwen4b_verified",
-        "sample_weight": 0.6,
+        "sample_weight": float(c_cfg.get("qwen4b_verified_weight", 0.78)),
     }
 
 

@@ -1,5 +1,5 @@
 {
-  "version": "2.2",
+  "version": "2.4",
   "phase": "07_incremental_learning_qwen3",
   "title": "07 期：四分法双师清洗 + Top-2模糊剔除 + LV1/LV2(W)均衡金标锚定 + 全片长文本还原 (07-1) 与持续学习 (07-2)",
   "seed": 42,
@@ -61,9 +61,31 @@
     "ambiguous_top2_min_p2": 0.22,
     "ambiguous_top2_max_margin": 0.4,
     "gold_sample_weight": 1.0,
-    "manual_adjudicated_weight": 1.0,
+    "manual_adjudicated_weight": 1.05,
     "triple_consensus_weight": 0.9,
-    "relabeled_sample_weight": 0.7
+    "relabeled_sample_weight": 0.65,
+    "human_gold_backfill_weight": 1.15,
+    "qwen4b_verified_weight": 0.78,
+    "purity_priors": {
+      "human_gold_backfill": 0.99,
+      "human_adjudicated": 0.985,
+      "human_gold": 0.975,
+      "triple_consensus": 0.955,
+      "qwen4b_verified": 0.88,
+      "dual_teacher_relabeled": 0.8
+    },
+    "stage_purity_factors": {
+      "T1_1949_1978": 0.97,
+      "T2_1979_1992": 0.985,
+      "T3_1993_2002": 1.0,
+      "T4_2003_2012": 1.0,
+      "T5_2013_2023": 1.0
+    },
+    "human_sources": [
+      "human_gold_backfill",
+      "human_adjudicated",
+      "human_gold"
+    ]
   },
   "gold_anchoring": {
     "include_level2_as_W": true,
