@@ -72,15 +72,18 @@ def main() -> int:
             I.write_jsonl(test_jp, rows)
             continue
 
-        scored = B.score_with_dual_teachers(era_cands, cfg)
+        gold_train_raw, _ = B.build_combined_gold_pools(cfg)
+        l1_train = [r for r in gold_train_raw if r.get("gold_origin") == "level1"]
+        teacher_dirs = B.ensure_l1_teachers(cfg, l1_train, smoke=False)
+        scored = B.score_records_with_dual_teachers(era_cands, teacher_dirs, cfg)
         tier1, tier2, tier3, tier4 = [], [], [], []
         for r in scored:
             if B.I.text_key_strong(r["text"]) in existing_tkeys:
                 continue
             pq = r.get("pred_qwen")
             pr = r.get("pred_roberta")
-            qp = float(r.get("qwen_p1", 0.0))
-            rp = float(r.get("rob_p1", 0.0))
+            qp = float(r.get("prob_qwen", r.get("qwen_p1", 0.0)) or 0.0)
+            rp = float(r.get("prob_roberta", r.get("rob_p1", 0.0)) or 0.0)
             if pq == "R" and pr == "R":
                 if min(qp, rp) >= 0.75:
                     tier1.append((min(qp, rp), "triple_consensus", float(c_cfg["triple_consensus_weight"]), r))
