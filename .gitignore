@@ -68,3 +68,11 @@ desktop.ini
 #   */scripts/          全部代码
 #   shared/common|dependencies|references|reports
 # ============================================================
+
+# 07 数据分流：主目录保留软链/junction 供脚本读取，真实数据在 time/domain 子目录
+07_incremental_learning_qwen3/data/temporal_clean
+07_incremental_learning_qwen3/data/temporal_raw
+07_incremental_learning_qwen3/data/domain_clean
+07_incremental_learning_qwen3/data/domain_raw
+07_incremental_learning_qwen3/data/*.bak
+07_incremental_learning_qwen3/logs/
