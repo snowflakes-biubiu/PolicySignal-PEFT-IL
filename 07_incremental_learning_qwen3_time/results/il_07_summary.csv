@@ -1,6 +1,9 @@
 ﻿stream,num_tasks,task_level,model_id,model_label,prompt_mode,loss_mode,method,data_mode,seed,clean_FAA,clean_AF,clean_BWT,raw_FAA,raw_AF,raw_BWT,train_time_sec
 temporal,5,task1_level1,qwen3_4b,"Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",p2_boundary_sys,cand_ls,adapter_cl,clean_gold,42,0.9134,-0.0058,0.0167,0.82,0.0108,-0.0067,2368.76
 temporal,5,task1_level1,qwen3_4b,"Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",p2_boundary_sys,cand_ls,clean_replay,clean_gold,42,0.8893,0.0416,-0.0375,0.83,0.0141,-0.0141,2736.24
+temporal,5,task1_level1,qwen3_4b,"Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",p2_boundary_sys,cand_ls,clean_replay_b120,clean_gold,42,0.9167,0.0175,-0.01,0.8033,0.0525,-0.0317,2428.74
+temporal,5,task1_level1,qwen3_4b,"Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",p2_boundary_sys,cand_ls,cumulative_joint,clean_gold,42,0.922,0.0033,0.0092,0.8427,-0.0033,0.0092,5256.91
 temporal,5,task1_level1,qwen3_4b,"Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",p2_boundary_sys,cand_ls,ewc,clean_gold,42,0.92,0.0,0.0008,0.832,0.0184,0.0025,3249.89
+temporal,5,task1_level1,qwen3_4b,"Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",p2_boundary_sys,cand_ls,frozen_stage1,clean_gold,42,0.8873,0.0,0.0,0.8147,0.0,0.0,438.68
 temporal,5,task1_level1,qwen3_4b,"Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",p2_boundary_sys,cand_ls,joint,clean_gold,42,0.9253,0.0,0.0,0.8347,0.0,0.0,1997.84
 temporal,5,task1_level1,qwen3_4b,"Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",p2_boundary_sys,cand_ls,sequential_ft,clean_gold,42,0.906,0.0083,-0.0058,0.8287,0.0083,-0.0008,2216.13

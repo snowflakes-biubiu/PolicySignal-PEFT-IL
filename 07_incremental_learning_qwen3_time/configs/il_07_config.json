@@ -136,7 +136,9 @@
     "replay_mode": "clean_priority",
     "hybrid_threshold": 400,
     "hybrid_short_rob_weight": 0.75,
-    "hybrid_long_rob_weight": 0.25
+    "hybrid_long_rob_weight": 0.25,
+    "replay_total_budget": 120,
+    "replay_b120_sample_weight": 0.9
   },
   "teachers": {
     "encoder": {

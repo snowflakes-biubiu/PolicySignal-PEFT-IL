@@ -1,0 +1,195 @@
+{
+  "stream": "temporal",
+  "task_level": "task1_level1",
+  "model_id": "qwen3_4b",
+  "model_label": "Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",
+  "prompt_mode": "p2_boundary_sys",
+  "loss_mode": "cand_ls",
+  "max_length": 1024,
+  "method": "clean_replay_b120",
+  "data_mode": "clean_gold",
+  "num_tasks": 5,
+  "seed": 42,
+  "train_time_sec": 2428.74,
+  "clean_track_metrics": {
+    "FAA": 0.9167,
+    "AF": 0.0175,
+    "BWT": -0.01
+  },
+  "raw_track_metrics": {
+    "FAA": 0.8033,
+    "AF": 0.0525,
+    "BWT": -0.0317
+  },
+  "acc_matrix_clean": {
+    "1": {
+      "1": 0.9067
+    },
+    "2": {
+      "1": 0.91,
+      "2": 0.9367
+    },
+    "3": {
+      "1": 0.9367,
+      "2": 0.9167,
+      "3": 0.9233
+    },
+    "4": {
+      "1": 0.9133,
+      "2": 0.9267,
+      "3": 0.92,
+      "4": 0.9133
+    },
+    "5": {
+      "1": 0.87,
+      "2": 0.9233,
+      "3": 0.9067,
+      "4": 0.94,
+      "5": 0.9433
+    }
+  },
+  "acc_matrix_raw": {
+    "1": {
+      "1": 0.7867
+    },
+    "2": {
+      "1": 0.7867,
+      "2": 0.81
+    },
+    "3": {
+      "1": 0.8033,
+      "2": 0.8433,
+      "3": 0.8133
+    },
+    "4": {
+      "1": 0.76,
+      "2": 0.81,
+      "3": 0.8467,
+      "4": 0.8767
+    },
+    "5": {
+      "1": 0.7033,
+      "2": 0.7933,
+      "3": 0.7967,
+      "4": 0.8667,
+      "5": 0.8567
+    }
+  },
+  "replay_sampling_logs": {
+    "stage_2": {
+      "total_budget": 120,
+      "actual_total": 120,
+      "per_stage": {
+        "T1": {
+          "quota": 120,
+          "actual": 120,
+          "by_class": {
+            "W": 40,
+            "R": 40,
+            "N": 40
+          }
+        }
+      }
+    },
+    "stage_3": {
+      "total_budget": 120,
+      "actual_total": 120,
+      "per_stage": {
+        "T1": {
+          "quota": 60,
+          "actual": 60,
+          "by_class": {
+            "W": 20,
+            "R": 20,
+            "N": 20
+          }
+        },
+        "T2": {
+          "quota": 60,
+          "actual": 60,
+          "by_class": {
+            "W": 20,
+            "R": 20,
+            "N": 20
+          }
+        }
+      }
+    },
+    "stage_4": {
+      "total_budget": 120,
+      "actual_total": 120,
+      "per_stage": {
+        "T1": {
+          "quota": 40,
+          "actual": 40,
+          "by_class": {
+            "W": 14,
+            "R": 13,
+            "N": 13
+          }
+        },
+        "T2": {
+          "quota": 40,
+          "actual": 40,
+          "by_class": {
+            "W": 14,
+            "R": 13,
+            "N": 13
+          }
+        },
+        "T3": {
+          "quota": 40,
+          "actual": 40,
+          "by_class": {
+            "W": 14,
+            "R": 13,
+            "N": 13
+          }
+        }
+      }
+    },
+    "stage_5": {
+      "total_budget": 120,
+      "actual_total": 120,
+      "per_stage": {
+        "T1": {
+          "quota": 30,
+          "actual": 30,
+          "by_class": {
+            "W": 10,
+            "R": 10,
+            "N": 10
+          }
+        },
+        "T2": {
+          "quota": 30,
+          "actual": 30,
+          "by_class": {
+            "W": 10,
+            "R": 10,
+            "N": 10
+          }
+        },
+        "T3": {
+          "quota": 30,
+          "actual": 30,
+          "by_class": {
+            "W": 10,
+            "R": 10,
+            "N": 10
+          }
+        },
+        "T4": {
+          "quota": 30,
+          "actual": 30,
+          "by_class": {
+            "W": 10,
+            "R": 10,
+            "N": 10
+          }
+        }
+      }
+    }
+  },
+  "finished_at": "20261119-094154"
+}
