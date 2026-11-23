@@ -1,0 +1,262 @@
+{
+  "stream": "domain",
+  "task_level": "task1_level1",
+  "model_id": "qwen3_4b",
+  "model_label": "Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",
+  "prompt_mode": "p2_boundary_sys",
+  "loss_mode": "cand_ls",
+  "max_length": 1024,
+  "method": "clean_replay_b120",
+  "data_mode": "clean_gold",
+  "num_tasks": 6,
+  "seed": 42,
+  "train_time_sec": 2940.99,
+  "clean_track_metrics": {
+    "FAA": 0.9856,
+    "AF": 0.0107,
+    "BWT": -0.0073
+  },
+  "raw_track_metrics": {
+    "FAA": 0.8133,
+    "AF": 0.0427,
+    "BWT": -0.0233
+  },
+  "acc_matrix_clean": {
+    "1": {
+      "1": 0.9833
+    },
+    "2": {
+      "1": 0.9833,
+      "2": 0.99
+    },
+    "3": {
+      "1": 0.9933,
+      "2": 0.9833,
+      "3": 0.9933
+    },
+    "4": {
+      "1": 0.9933,
+      "2": 0.9933,
+      "3": 0.99,
+      "4": 0.9867
+    },
+    "5": {
+      "1": 0.9967,
+      "2": 0.9867,
+      "3": 0.9833,
+      "4": 0.9867,
+      "5": 1.0
+    },
+    "6": {
+      "1": 0.9867,
+      "2": 0.9767,
+      "3": 0.98,
+      "4": 0.9733,
+      "5": 1.0,
+      "6": 0.9967
+    }
+  },
+  "acc_matrix_raw": {
+    "1": {
+      "1": 0.8433
+    },
+    "2": {
+      "1": 0.8567,
+      "2": 0.84
+    },
+    "3": {
+      "1": 0.8733,
+      "2": 0.8567,
+      "3": 0.8767
+    },
+    "4": {
+      "1": 0.8467,
+      "2": 0.8167,
+      "3": 0.88,
+      "4": 0.8267
+    },
+    "5": {
+      "1": 0.8633,
+      "2": 0.87,
+      "3": 0.8733,
+      "4": 0.86,
+      "5": 0.8467
+    },
+    "6": {
+      "1": 0.8533,
+      "2": 0.8067,
+      "3": 0.8167,
+      "4": 0.82,
+      "5": 0.82,
+      "6": 0.7633
+    }
+  },
+  "replay_sampling_logs": {
+    "stage_2": {
+      "total_budget": 120,
+      "actual_total": 120,
+      "per_stage": {
+        "T1": {
+          "quota": 120,
+          "actual": 120,
+          "by_class": {
+            "W": 40,
+            "R": 40,
+            "N": 40
+          }
+        }
+      }
+    },
+    "stage_3": {
+      "total_budget": 120,
+      "actual_total": 120,
+      "per_stage": {
+        "T1": {
+          "quota": 60,
+          "actual": 60,
+          "by_class": {
+            "W": 20,
+            "R": 20,
+            "N": 20
+          }
+        },
+        "T2": {
+          "quota": 60,
+          "actual": 60,
+          "by_class": {
+            "W": 20,
+            "R": 20,
+            "N": 20
+          }
+        }
+      }
+    },
+    "stage_4": {
+      "total_budget": 120,
+      "actual_total": 120,
+      "per_stage": {
+        "T1": {
+          "quota": 40,
+          "actual": 40,
+          "by_class": {
+            "W": 14,
+            "R": 13,
+            "N": 13
+          }
+        },
+        "T2": {
+          "quota": 40,
+          "actual": 40,
+          "by_class": {
+            "W": 14,
+            "R": 13,
+            "N": 13
+          }
+        },
+        "T3": {
+          "quota": 40,
+          "actual": 40,
+          "by_class": {
+            "W": 14,
+            "R": 13,
+            "N": 13
+          }
+        }
+      }
+    },
+    "stage_5": {
+      "total_budget": 120,
+      "actual_total": 120,
+      "per_stage": {
+        "T1": {
+          "quota": 30,
+          "actual": 30,
+          "by_class": {
+            "W": 10,
+            "R": 10,
+            "N": 10
+          }
+        },
+        "T2": {
+          "quota": 30,
+          "actual": 30,
+          "by_class": {
+            "W": 10,
+            "R": 10,
+            "N": 10
+          }
+        },
+        "T3": {
+          "quota": 30,
+          "actual": 30,
+          "by_class": {
+            "W": 10,
+            "R": 10,
+            "N": 10
+          }
+        },
+        "T4": {
+          "quota": 30,
+          "actual": 30,
+          "by_class": {
+            "W": 10,
+            "R": 10,
+            "N": 10
+          }
+        }
+      }
+    },
+    "stage_6": {
+      "total_budget": 120,
+      "actual_total": 120,
+      "per_stage": {
+        "T1": {
+          "quota": 24,
+          "actual": 24,
+          "by_class": {
+            "W": 8,
+            "R": 8,
+            "N": 8
+          }
+        },
+        "T2": {
+          "quota": 24,
+          "actual": 24,
+          "by_class": {
+            "W": 8,
+            "R": 8,
+            "N": 8
+          }
+        },
+        "T3": {
+          "quota": 24,
+          "actual": 24,
+          "by_class": {
+            "W": 8,
+            "R": 8,
+            "N": 8
+          }
+        },
+        "T4": {
+          "quota": 24,
+          "actual": 24,
+          "by_class": {
+            "W": 8,
+            "R": 8,
+            "N": 8
+          }
+        },
+        "T5": {
+          "quota": 24,
+          "actual": 24,
+          "by_class": {
+            "W": 8,
+            "R": 8,
+            "N": 8
+          }
+        }
+      }
+    }
+  },
+  "finished_at": "20261119-182012"
+}

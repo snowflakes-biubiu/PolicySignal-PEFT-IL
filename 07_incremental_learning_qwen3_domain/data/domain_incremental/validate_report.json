@@ -1,0 +1,20 @@
+{
+  "total": 5400,
+  "unique_texts": 5400,
+  "train_test_overlap": 0,
+  "per_task_split": {
+    "D1_经济与财税金融_test": 300,
+    "D1_经济与财税金融_train": 600,
+    "D2_教育_test": 300,
+    "D2_教育_train": 600,
+    "D3_卫生健康与食药_test": 300,
+    "D3_卫生健康与食药_train": 600,
+    "D4_农业与农村_test": 300,
+    "D4_农业与农村_train": 600,
+    "D5_自然资源与生态环境_test": 300,
+    "D5_自然资源与生态环境_train": 600,
+    "D6_公共安全与应急管理_test": 300,
+    "D6_公共安全与应急管理_train": 600
+  },
+  "pass": true
+}

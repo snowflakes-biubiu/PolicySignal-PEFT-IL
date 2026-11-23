@@ -1,0 +1,60 @@
+{
+  "version": "1.0",
+  "experiment_dir": "07_incremental_learning_qwen3_domain_new",
+  "seed": 42,
+  "domains": {
+    "1": "经济与财税金融",
+    "2": "教育",
+    "3": "卫生健康与食药",
+    "4": "农业与农村",
+    "5": "自然资源与生态环境",
+    "6": "公共安全与应急管理"
+  },
+  "doc_split": {
+    "train_doc_ratio": 0.7,
+    "gold_test_doc_ratio": 0.75
+  },
+  "domain_specificity": {
+    "enabled": true,
+    "boilerplate_drop_ratio": 0.15,
+    "min_text_len": 25,
+    "vocab_top_k": 2000
+  },
+  "cartography": {
+    "easy_min_prob": 0.85,
+    "medium_min_prob": 0.6,
+    "medium_agree_mean_prob": 0.7
+  },
+  "train_quota": {
+    "per_class": 200,
+    "max_gold_ratio": 0.2,
+    "hard_verified_ratio": 0.15,
+    "kmeans_clusters": 15,
+    "easy_medium_split": 0.45
+  },
+  "test_quota": {
+    "per_class": 100,
+    "easy_ratio": 0.3,
+    "medium_ratio": 0.4,
+    "hard_ratio": 0.3
+  },
+  "sample_weights": {
+    "gold_human": 1.0,
+    "adversarial_human": 1.0,
+    "adversarial_consensus": 0.95,
+    "tier3_medium": 0.9,
+    "tier3_easy": 0.9
+  },
+  "adversarial_queue": {
+    "buffer_multiplier": 1.35,
+    "consensus_audit_sample_size": 100
+  },
+  "adversarial_chat_export": {
+    "mode": "chat_export_merge_no_api",
+    "chunk_size": 150,
+    "models": [
+      "gemini_chat",
+      "claude_chat"
+    ]
+  }
+}

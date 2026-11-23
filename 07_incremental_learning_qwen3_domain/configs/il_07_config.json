@@ -1,5 +1,5 @@
 {
-  "version": "2.2",
+  "version": "2.4",
   "phase": "07_incremental_learning_qwen3",
   "title": "07 期：四分法双师清洗 + Top-2模糊剔除 + LV1/LV2(W)均衡金标锚定 + 全片长文本还原 (07-1) 与持续学习 (07-2)",
   "seed": 42,
@@ -61,9 +61,30 @@
     "ambiguous_top2_min_p2": 0.22,
     "ambiguous_top2_max_margin": 0.4,
     "gold_sample_weight": 1.0,
-    "manual_adjudicated_weight": 1.0,
+    "manual_adjudicated_weight": 0.95,
     "triple_consensus_weight": 0.9,
-    "relabeled_sample_weight": 0.7
+    "relabeled_sample_weight": 0.65,
+    "human_gold_backfill_weight": 0.85,
+    "qwen4b_verified_weight": 0.78,
+    "purity_priors": {
+      "human_gold_backfill": 0.92,
+      "human_adjudicated": 0.965,
+      "human_gold": 0.98,
+      "triple_consensus": 0.955,
+      "qwen4b_verified": 0.88,
+      "dual_teacher_relabeled": 0.8
+    },
+    "stage_purity_factors": {
+      "T1_1949_1978": 0.97,
+      "T2_1979_1992": 0.985,
+      "T3_1993_2002": 1.0,
+      "T4_2003_2012": 1.0,
+      "T5_2013_2023": 1.0
+    },
+    "human_sources": [
+      "human_adjudicated",
+      "human_gold"
+    ]
   },
   "gold_anchoring": {
     "include_level2_as_W": true,
@@ -115,7 +136,9 @@
     "replay_mode": "clean_priority",
     "hybrid_threshold": 400,
     "hybrid_short_rob_weight": 0.75,
-    "hybrid_long_rob_weight": 0.25
+    "hybrid_long_rob_weight": 0.25,
+    "replay_total_budget": 120,
+    "replay_b120_sample_weight": 0.9
   },
   "teachers": {
     "encoder": {
@@ -150,7 +173,7 @@
       "lr": 0.0001,
       "batch_size": 2,
       "grad_accum": 2,
-      "eval_batch_size": 4,
+      "eval_batch_size": 2,
       "max_length": 1024,
       "gradient_checkpointing": true
     },
@@ -182,6 +205,37 @@
     }
   ],
   "streams": {
+    "temporal": {
+      "title": "时间增量 (T1–T5)",
+      "stage05_dir": "05_incremental_learning_time/data/temporal",
+      "tasks": {
+        "1": {
+          "name": "T1_1949_1978",
+          "start": 1949,
+          "end": 1978
+        },
+        "2": {
+          "name": "T2_1979_1992",
+          "start": 1979,
+          "end": 1992
+        },
+        "3": {
+          "name": "T3_1993_2002",
+          "start": 1993,
+          "end": 2002
+        },
+        "4": {
+          "name": "T4_2003_2012",
+          "start": 2003,
+          "end": 2012
+        },
+        "5": {
+          "name": "T5_2013_2023",
+          "start": 2013,
+          "end": 2023
+        }
+      }
+    },
     "domain": {
       "title": "领域增量 (D1–D6)",
       "stage05_dir": "05_incremental_learning_domain/data/domain_incremental",

@@ -7,6 +7,7 @@ import csv
 import gc
 import math
 import random
+import shutil
 import sys
 import time
 from datetime import datetime
@@ -31,7 +32,7 @@ for _p in (SCRIPTS_DIR, _G1G2_SCRIPTS):
 import gpu_guard  # noqa: E402
 import il_07_common as I  # noqa: E402
 
-ALL_METHODS = ["sequential_ft", "ewc", "clean_replay", "adapter_cl", "joint"]
+ALL_METHODS = ["sequential_ft", "ewc", "clean_replay", "clean_replay_b120", "adapter_cl", "frozen_stage1", "cumulative_joint", "joint"]
 
 
 def load_stream_records(
@@ -81,32 +82,104 @@ def select_clean_replay_exemplars(
     return picked
 
 
-def estimate_fisher(
-    model: Any, dataloader: Any, device: Any, max_batches: int = 40
-) -> tuple[dict[str, torch.Tensor], dict[str, torch.Tensor]]:
+
+
+def select_stratified_fixed_budget_replay(
+    past_stage_records: dict[int, list[dict[str, Any]]],
+    total_budget: int,
+    labels: list[str],
+    seed: int,
+    replay_weight: float = 0.90,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """按固定总预算 (如 120 条) 对所有过去阶段 × (W/R/N) 分层洁净回放，并返回实际抽样统计。"""
+    stages = sorted(past_stage_records.keys())
+    if not stages or total_budget <= 0:
+        return [], {"total_budget": total_budget, "actual_total": 0, "per_stage": {}}
+
+    priority_map = {
+        "human_gold": 0,
+        "human_adjudicated": 0,
+        "long_human_adjudicated": 0,
+        "long_triple_consensus": 1,
+        "triple_consensus": 1,
+        "long_dual_teacher_relabeled": 2,
+        "dual_teacher_relabeled": 2,
+        "long_qwen4b_verified": 3,
+        "qwen4b_verified": 3,
+    }
+    base_per_stage = total_budget // len(stages)
+    rem_stage = total_budget % len(stages)
+    picked_all: list[dict[str, Any]] = []
+    per_stage_log: dict[str, Any] = {}
+
+    for idx, st in enumerate(stages):
+        st_quota = base_per_stage + (1 if idx < rem_stage else 0)
+        base_per_cls = st_quota // len(labels)
+        rem_cls = st_quota % len(labels)
+        rng = random.Random(seed + st * 97)
+        st_cls_counts: dict[str, int] = {}
+
+        for c_idx, lb in enumerate(labels):
+            cls_quota = base_per_cls + (1 if c_idx < rem_cls else 0)
+            cls_recs = [r for r in past_stage_records[st] if r["label"] == lb]
+            rng.shuffle(cls_recs)
+            cls_recs.sort(
+                key=lambda r: (
+                    priority_map.get(r.get("label_source", ""), 9),
+                    -float(r.get("mean_prob", 0.5)),
+                )
+            )
+            chosen = cls_recs[:cls_quota]
+            st_cls_counts[lb] = len(chosen)
+            for item in chosen:
+                picked_all.append({**item, "sample_weight": float(replay_weight)})
+        per_stage_log[f"T{st}"] = {"quota": st_quota, "actual": sum(st_cls_counts.values()), "by_class": st_cls_counts}
+
+    log = {"total_budget": total_budget, "actual_total": len(picked_all), "per_stage": per_stage_log}
+    return picked_all, log
+
+
+def estimate_fisher(model, dataloader, device, max_batches=40):
+    import torch.nn.functional as F
+
     model.eval()
     anchor = {n: p.detach().cpu().clone() for n, p in model.named_parameters() if p.requires_grad}
-    fisher = {n: torch.zeros_like(p, device="cpu") for n, p in model.named_parameters() if p.requires_grad}
-    n_steps = 0
+    fisher = {n: torch.zeros_like(p, device="cpu", dtype=torch.float32) for n, p in model.named_parameters() if p.requires_grad}
+    n_samples = 0
+
     for step, batch in enumerate(dataloader):
         if step >= max_batches:
             break
-        model.zero_grad()
-        batch_dev = {
-            k: v.to(device) if isinstance(v, torch.Tensor) else v
-            for k, v in batch.items()
-            if k != "sample_weight"
-        }
-        loss = model(**batch_dev).loss
-        loss.backward()
-        for n, p in model.named_parameters():
-            if p.requires_grad and p.grad is not None and n in fisher:
-                fisher[n] += p.grad.detach().cpu().float().pow(2)
-        n_steps += 1
-    if n_steps > 0:
+        bs = batch["input_ids"].size(0)
+        for i in range(bs):
+            model.zero_grad(set_to_none=True)
+            sub = {
+                k: (v[i : i + 1].to(device) if torch.is_tensor(v) else v)
+                for k, v in batch.items()
+                if k in ("input_ids", "attention_mask", "labels")
+            }
+            labels = sub.pop("labels")
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=torch.cuda.is_available()):
+                logits = model(**sub).logits
+                shift_logits = logits[..., :-1, :].contiguous()
+                shift_labels = labels[..., 1:].contiguous()
+                mask = shift_labels.ne(-100)
+                if not mask.any():
+                    continue
+                # 只提取监督位置（1~2个答案token）算交叉熵，避免分配 [1, 1024, 151936] fp32 巨型张量
+                sel_logits = shift_logits[mask].float()
+                sel_labels = shift_labels[mask]
+                loss = F.cross_entropy(sel_logits, sel_labels)
+            loss.backward()
+            for n, p in model.named_parameters():
+                if p.requires_grad and p.grad is not None:
+                    fisher[n] += p.grad.detach().cpu().float().pow(2)
+            n_samples += 1
+
+    model.zero_grad(set_to_none=True)
+    if n_samples > 0:
         for n in fisher:
-            fisher[n] /= float(n_steps)
-    model.zero_grad()
+            fisher[n] /= float(n_samples)
     return anchor, fisher
 
 
@@ -269,6 +342,8 @@ def run_stream_method(
     acc_matrix_clean: dict[int, dict[int, float]] = {}
     acc_matrix_raw: dict[int, dict[int, float]] = {}
     replay_buffer: list[dict[str, Any]] = []
+    past_stage_records: dict[int, list[dict[str, Any]]] = {}
+    replay_sampling_logs: dict[str, Any] = {}
     ewc_states: list[dict[str, Any]] = []
     adapter_dirs: dict[int, Path] = {}
     total_train_sec = 0.0
@@ -323,6 +398,138 @@ def run_stream_method(
                 eval_records(eval_m, te_clean, save_csv=run_root / f"preds_clean_s{num_tasks}_t{j}.csv"), 4
             )
             acc_matrix_raw[num_tasks][j] = round(eval_records(eval_m, te_raw), 4)
+    elif method == "frozen_stage1":
+        # 冻结初始模型：仅训练阶段 1 (T1)，随后彻底冻结参数，在 T1..T5 全部窗口上评估自然迁移表现
+        model = init_fresh_model()
+        tr_recs = load_stream_records(stream, 1, "train", data_mode, cfg)
+        te_stage_clean = load_stream_records(stream, 1, "test", "clean_gold", cfg)
+        if smoke:
+            tr_recs = gpu_guard.limit_smoke_samples(tr_recs)
+            te_stage_clean = gpu_guard.limit_smoke_samples(te_stage_clean)
+
+        ds = build_ds(tr_recs)
+        total_steps = max(1, math.ceil(len(tr_recs) / (bs * ga)) * epochs)
+        eval_every = 1 if smoke else max(1, int(total_steps * float(c_cfg["eval_steps_fraction"]) / epochs))
+        warmup = I.compute_warmup_steps(len(tr_recs), bs, ga, epochs, c_cfg["warmup_ratio"])
+        targs = I.make_training_args(
+            output_dir=ckpt_root / "frozen_stage1_ckpts",
+            epochs=epochs,
+            batch_size=bs,
+            grad_accum=ga,
+            lr=lr,
+            precision=model_spec["precision"],
+            warmup_steps=warmup,
+            seed=seed + 1,
+            max_steps=1 if smoke else -1,
+        )
+        targs.weight_decay = float(c_cfg["weight_decay"])
+        model.train()
+        cb = I.BestStageCheckpointCallback(
+            lambda m: eval_records(m, te_stage_clean), eval_every, is_peft=not is_encoder
+        )
+        trainer = I.CandidateSubspaceContinualTrainer(
+            model=model,
+            args=targs,
+            train_dataset=ds,
+            processing_class=tok if is_encoder else None,
+            data_collator=None if is_encoder else I.make_weighted_collate_fn(tok.pad_token_id),
+            task_name=task_level,
+            candidate_token_ids=cand_token_ids,
+            loss_spec=loss_spec,
+            callbacks=[cb],
+        )
+        t0 = time.perf_counter()
+        trainer.train()
+        total_train_sec = time.perf_counter() - t0
+        model = model if is_encoder else trainer.accelerator.unwrap_model(model)
+        cb.restore_best(model)
+
+        frozen_clean_scores: dict[int, float] = {}
+        frozen_raw_scores: dict[int, float] = {}
+        for j in range(1, num_tasks + 1):
+            te_clean = load_stream_records(stream, j, "test", "clean_gold", cfg)
+            te_raw = load_stream_records(stream, j, "test", "raw_silver", cfg)
+            if smoke:
+                te_clean = gpu_guard.limit_smoke_samples(te_clean)
+                te_raw = gpu_guard.limit_smoke_samples(te_raw)
+            frozen_clean_scores[j] = round(
+                eval_records(model, te_clean, save_csv=run_root / f"preds_clean_s1_t{j}.csv"), 4
+            )
+            # 同步保存一份 s{num_tasks}_t{j}.csv 便于统一终局表格脚本读取
+            shutil.copy2(run_root / f"preds_clean_s1_t{j}.csv", run_root / f"preds_clean_s{num_tasks}_t{j}.csv")
+            frozen_raw_scores[j] = round(eval_records(model, te_raw), 4)
+
+        for s in range(1, num_tasks + 1):
+            acc_matrix_clean[s] = {j: frozen_clean_scores[j] for j in range(1, num_tasks + 1)}
+            acc_matrix_raw[s] = {j: frozen_raw_scores[j] for j in range(1, num_tasks + 1)}
+
+        del trainer, cb, ds
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+    elif method == "cumulative_joint":
+        # 累积联合训练：每期使用截至当期的全部训练数据 T1..Ts 重训独立模型，作为逐阶段性能上界曲线
+        cum_train: list[dict[str, Any]] = []
+        for stage in range(1, num_tasks + 1):
+            tr_recs = load_stream_records(stream, stage, "train", data_mode, cfg)
+            te_stage_clean = load_stream_records(stream, stage, "test", "clean_gold", cfg)
+            if smoke:
+                tr_recs = gpu_guard.limit_smoke_samples(tr_recs)
+                te_stage_clean = gpu_guard.limit_smoke_samples(te_stage_clean)
+            cum_train.extend(tr_recs)
+            cur_train = list(cum_train)
+            random.Random(seed + stage).shuffle(cur_train)
+
+            model = init_fresh_model()
+            ds = build_ds(cur_train)
+            warmup = I.compute_warmup_steps(len(cur_train), bs, ga, epochs, c_cfg["warmup_ratio"])
+            targs = I.make_training_args(
+                output_dir=ckpt_root / f"cum_stage_{stage}_ckpts",
+                epochs=epochs,
+                batch_size=bs,
+                grad_accum=ga,
+                lr=lr,
+                precision=model_spec["precision"],
+                warmup_steps=warmup,
+                seed=seed + stage,
+                max_steps=1 if smoke else -1,
+            )
+            targs.weight_decay = float(c_cfg["weight_decay"])
+            model.train()
+            trainer = I.CandidateSubspaceContinualTrainer(
+                model=model,
+                args=targs,
+                train_dataset=ds,
+                processing_class=tok if is_encoder else None,
+                data_collator=None if is_encoder else I.make_weighted_collate_fn(tok.pad_token_id),
+                task_name=task_level,
+                candidate_token_ids=cand_token_ids,
+                loss_spec=loss_spec,
+            )
+            t0 = time.perf_counter()
+            trainer.train()
+            total_train_sec += time.perf_counter() - t0
+            eval_m = model if is_encoder else trainer.accelerator.unwrap_model(model)
+
+            acc_matrix_clean[stage] = {}
+            acc_matrix_raw[stage] = {}
+            for j in range(1, stage + 1):
+                te_clean = load_stream_records(stream, j, "test", "clean_gold", cfg)
+                te_raw = load_stream_records(stream, j, "test", "raw_silver", cfg)
+                if smoke:
+                    te_clean = gpu_guard.limit_smoke_samples(te_clean)
+                    te_raw = gpu_guard.limit_smoke_samples(te_raw)
+                acc_matrix_clean[stage][j] = round(
+                    eval_records(eval_m, te_clean, save_csv=run_root / f"preds_clean_s{stage}_t{j}.csv"), 4
+                )
+                acc_matrix_raw[stage][j] = round(eval_records(eval_m, te_raw), 4)
+
+            del trainer, ds, model, eval_m
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
     else:
         model = init_fresh_model()
         for stage in range(1, num_tasks + 1):
@@ -348,6 +555,16 @@ def run_stream_method(
             cur_train = list(tr_recs)
             if method == "clean_replay" and replay_buffer:
                 cur_train.extend(replay_buffer)
+                random.Random(seed + stage).shuffle(cur_train)
+            elif method == "clean_replay_b120" and past_stage_records:
+                budget = int(c_cfg.get("replay_total_budget", 120))
+                rw = float(c_cfg.get("replay_b120_sample_weight", 0.90))
+                b120_buf, log_info = select_stratified_fixed_budget_replay(
+                    past_stage_records, budget, labels, seed + stage, replay_weight=rw
+                )
+                replay_sampling_logs[f"stage_{stage}"] = log_info
+                print(f"[clean_replay_b120] stage {stage} 实际回放抽样: {log_info['actual_total']}/{budget} -> {log_info['per_stage']}")
+                cur_train.extend(b120_buf)
                 random.Random(seed + stage).shuffle(cur_train)
 
             ds = build_ds(cur_train)
@@ -395,11 +612,18 @@ def run_stream_method(
                 replay_buffer.extend(
                     select_clean_replay_exemplars(tr_recs, int(c_cfg["replay_per_task"]), labels, seed + stage)
                 )
+            elif method == "clean_replay_b120":
+                past_stage_records[stage] = list(tr_recs)
             elif method == "ewc" and stage < num_tasks:
+                from itertools import islice
                 dev = next(model.parameters()).device
-                anchor, fisher = estimate_fisher(
-                    model, trainer.get_train_dataloader(), dev, max_batches=2 if smoke else 40
-                )
+                # 先把需要用的 batch 拉到内存，再立刻释放 trainer 及其优化器状态
+                fisher_batches = list(islice(trainer.get_train_dataloader(), 2 if smoke else 40))
+                del trainer
+                gc.collect()
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                anchor, fisher = estimate_fisher(model, fisher_batches, dev, max_batches=len(fisher_batches))
                 ewc_states.append({"task": stage, "anchor": anchor, "fisher": fisher})
             elif method == "adapter_cl":
                 adir = ckpt_root / f"adapter_task{stage}"
@@ -443,6 +667,7 @@ def run_stream_method(
         "raw_track_metrics": cl_raw,
         "acc_matrix_clean": acc_matrix_clean,
         "acc_matrix_raw": acc_matrix_raw,
+        "replay_sampling_logs": replay_sampling_logs,
         "finished_at": I.now_stamp(),
     }
     I.write_json(summary_file, payload)

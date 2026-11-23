@@ -1,0 +1,14 @@
+{
+  "mode": "chat_export_merge_no_api",
+  "queue_total": 1476,
+  "total_annotated": 1476,
+  "missing_count": 0,
+  "missing_preview": [],
+  "consensus_count": 1026,
+  "disagreement_count": 450,
+  "raw_agreement_rate": 0.6951,
+  "cohen_kappa_model_a_vs_b": 0.5178,
+  "model_a": "gemini_chat",
+  "model_b": "claude_chat",
+  "consensus_audit_sample_exported": 100
+}

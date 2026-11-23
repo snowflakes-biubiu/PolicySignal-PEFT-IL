@@ -1,0 +1,46 @@
+{
+  "stream": "domain",
+  "task_level": "task1_level1",
+  "model_id": "qwen3_4b",
+  "model_label": "Qwen3-4B (BF16 LoRA r=8, len=1024 主力生成式)",
+  "prompt_mode": "p2_boundary_sys",
+  "loss_mode": "cand_ls",
+  "max_length": 1024,
+  "method": "joint",
+  "data_mode": "clean_gold",
+  "num_tasks": 6,
+  "seed": 42,
+  "train_time_sec": 2296.7,
+  "clean_track_metrics": {
+    "FAA": 0.9939,
+    "AF": 0.0,
+    "BWT": 0.0
+  },
+  "raw_track_metrics": {
+    "FAA": 0.8394,
+    "AF": 0.0,
+    "BWT": 0.0
+  },
+  "acc_matrix_clean": {
+    "6": {
+      "1": 0.9933,
+      "2": 0.99,
+      "3": 0.99,
+      "4": 0.9933,
+      "5": 1.0,
+      "6": 0.9967
+    }
+  },
+  "acc_matrix_raw": {
+    "6": {
+      "1": 0.84,
+      "2": 0.8567,
+      "3": 0.8467,
+      "4": 0.8533,
+      "5": 0.8333,
+      "6": 0.8067
+    }
+  },
+  "replay_sampling_logs": {},
+  "finished_at": "20261119-212518"
+}

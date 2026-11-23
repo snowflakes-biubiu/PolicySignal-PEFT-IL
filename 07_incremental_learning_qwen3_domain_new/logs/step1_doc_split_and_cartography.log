@@ -1,0 +1,5 @@
+[加载] 金标 2,427 条 | 双师打分池 17,226 条
+[去重合并] 目标6域有效样本 18,317 条（过滤跨源重复 0 条），域外金标 1,241 条
+[领域专有度去套话] 剔除通用套话 2,580 条，保留 15,737 条
+[完成] Step 1 输出已写入 /root/CAPC-CG-Project-06/07_incremental_learning_qwen3_domain_new/data/stage1_pools
+[待对抗标注队列] 1,476 条 -> /root/CAPC-CG-Project-06/07_incremental_learning_qwen3_domain_new/data/stage1_pools/hard_adversarial_queue.jsonl
