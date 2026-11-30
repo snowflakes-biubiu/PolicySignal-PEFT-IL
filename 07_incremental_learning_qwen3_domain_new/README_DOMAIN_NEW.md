@@ -51,13 +51,13 @@ python scripts/prepare/step4_generate_audit_report.py
 ### Step 5：启动领域增量持续学习训练（含实时显存/长度自适应加速与 EWC OOM 修复）
 先跑 1 分钟 `--smoke` 冒烟验证显存调度日志与全链路：
 ```bash
-python scripts/run_07_continual.py --stream domain --models qwen3_4b --methods ewc --seeds 42 --mode run --smoke
+python scripts/run_07_continual.py --stream domain --only qwen3_4b --methods ewc --seeds 42 --mode run --smoke
 ```
 正式跑齐 6 种核心方法：
 ```bash
 python scripts/run_07_continual.py \
   --stream domain \
-  --models qwen3_4b \
+  --only qwen3_4b \
   --methods frozen_stage1 sequential_ft ewc clean_replay_b120 cumulative_joint joint \
   --seeds 42 \
   --mode run

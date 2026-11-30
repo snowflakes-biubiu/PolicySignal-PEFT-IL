@@ -20,6 +20,7 @@ import argparse
 import csv
 import json
 import random
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -37,6 +38,66 @@ from domain_new_common import (
     write_csv,
     write_jsonl,
 )
+
+
+
+_LEADING_NUM_RE = re.compile(
+    r"^\s*(?:第[一二三四五六七八九十百千0-9]+[条款章节项]|[一二三四五六七八九十]+、|（[一二三四五六七八九十0-9]+）|\([0-9]+\)|[0-9]+[\.、])\s*"
+)
+
+
+def _template_shingles(text: str, k: int = 4) -> frozenset[str]:
+    """去除开头条款编号与标点，提取字符 k-gram 集合用于模板级近重复去重。"""
+    body = _LEADING_NUM_RE.sub("", str(text or ""))
+    clean = re.sub(r"[^\u4e00-\u9fff0-9]", "", body)
+    if len(clean) < k:
+        return frozenset({clean}) if clean else frozenset()
+    return frozenset(clean[i : i + k] for i in range(len(clean) - k + 1))
+
+
+def _shingle_jaccard(a: frozenset[str], b: frozenset[str]) -> float:
+    if not a or not b:
+        return 0.0
+    # 快速长度上界剪枝
+    la, lb = len(a), len(b)
+    if min(la, lb) / max(la, lb) < 0.5:
+        return 0.0
+    inter = len(a & b)
+    return inter / (la + lb - inter) if inter else 0.0
+
+
+def _dedup_near_templates(
+    cands: list[dict[str, Any]],
+    blocked_shingles: list[frozenset[str]],
+    threshold: float = 0.75,
+) -> list[dict[str, Any]]:
+    """过滤与 blocked_shingles 近重复及候选内部近重复的模板条款（阈值 >= 1.0 时关闭）。"""
+    if threshold >= 1.0 or not cands:
+        return list(cands)
+    kept: list[dict[str, Any]] = []
+    local_seen: list[frozenset[str]] = []
+    for x in cands:
+        sh = x.get("_shingles")
+        if sh is None:
+            sh = _template_shingles(x.get("text", ""))
+            x["_shingles"] = sh
+        if any(_shingle_jaccard(sh, b) >= threshold for b in blocked_shingles):
+            continue
+        if any(_shingle_jaccard(sh, s) >= threshold for s in local_seen):
+            continue
+        kept.append(x)
+        local_seen.append(sh)
+    return kept
+
+
+def _record_shingles(items: list[dict[str, Any]], target: list[frozenset[str]]) -> None:
+    for x in items:
+        sh = x.get("_shingles")
+        if sh is None:
+            sh = _template_shingles(x.get("text", ""))
+            x["_shingles"] = sh
+        if sh:
+            target.append(sh)
 
 
 def _load_adversarial_labels(
@@ -139,6 +200,7 @@ def main() -> int:
     ap.add_argument("--out-dir", type=Path, default=NEW_ROOT / "data" / "domain_clean")
     ap.add_argument("--il07-config", type=Path, default=NEW_ROOT / "configs" / "il_07_config.json")
     ap.add_argument("--config", type=Path, default=None)
+    ap.add_argument("--near-dup-threshold", type=float, default=0.75, help="去条款号后 4-gram Jaccard 模板近重复阈值（>=1.0 关闭）")
     args = ap.parse_args()
 
     if args.config:
@@ -214,25 +276,30 @@ def main() -> int:
         dom = TRAIN_DOMAINS[k]
         task = f"D{k}_{dom}"
 
-        # ---- 组装 Train ----
+        # ---- 组装 Train（含模板近重复去重）----
+        nd_th = float(args.near_dup_threshold)
         task_train: list[dict[str, Any]] = []
+        train_shingles: list[frozenset[str]] = []
         for lb_idx, lb in enumerate(LABELS):
             s_seed = seed + k * 100 + lb_idx * 10
             picked: list[dict[str, Any]] = []
 
             # 1) Gold (受 max_gold_ratio 限制，留更多给 Test)
-            g_cands = tr_buckets[(task, "gold", lb)]
+            g_cands = _dedup_near_templates(tr_buckets[(task, "gold", lb)], train_shingles, nd_th)
             g_pick = kmeans_diverse_sample(g_cands, min(len(g_cands), tr_max_gold), n_clusters=tr_clusters, seed=s_seed + 1)
+            _record_shingles(g_pick, train_shingles)
             for x in g_pick:
                 used_gold_tks.add(x["text_key"])
                 picked.append(normalize_record(x, task, dom, "train", lb, "gold_human", "gold", weights["gold_human"]))
 
             # 2) 已定标的干净 Hard 样本（人工终裁优先，再双强共识）
-            h_cands = sorted(
+            h_raw = sorted(
                 tr_buckets[(task, "hard", lb)],
                 key=lambda x: 0 if x["_final_source"] == "adversarial_human" else 1,
             )
+            h_cands = _dedup_near_templates(h_raw, train_shingles, nd_th)
             h_pick = kmeans_diverse_sample(h_cands, min(len(h_cands), tr_want_hard), n_clusters=tr_clusters, seed=s_seed + 2)
+            _record_shingles(h_pick, train_shingles)
             for x in h_pick:
                 src = x["_final_source"]
                 picked.append(normalize_record(x, task, dom, "train", lb, src, "hard", weights[src]))
@@ -242,19 +309,22 @@ def main() -> int:
             want_easy = round(rem * tr_easy_frac)
             want_med = rem - want_easy
 
-            m_cands = tr_buckets[(task, "medium", lb)]
-            e_cands = tr_buckets[(task, "easy", lb)]
-
+            m_cands = _dedup_near_templates(tr_buckets[(task, "medium", lb)], train_shingles, nd_th)
             m_pick = kmeans_diverse_sample(m_cands, min(len(m_cands), want_med), n_clusters=tr_clusters, seed=s_seed + 3)
+            _record_shingles(m_pick, train_shingles)
+
+            e_cands = _dedup_near_templates(tr_buckets[(task, "easy", lb)], train_shingles, nd_th)
             e_pick = kmeans_diverse_sample(e_cands, min(len(e_cands), want_easy), n_clusters=tr_clusters, seed=s_seed + 4)
+            _record_shingles(e_pick, train_shingles)
 
             # 若一方不足，由另一方干净池顺延补齐
             picked_tks = {x["text_key"] for x in m_pick + e_pick}
             if len(m_pick) + len(e_pick) < rem:
                 extra_need = rem - (len(m_pick) + len(e_pick))
-                m_left = [x for x in m_cands if x["text_key"] not in picked_tks]
-                e_left = [x for x in e_cands if x["text_key"] not in picked_tks]
-                spill = kmeans_diverse_sample(m_left + e_left, min(len(m_left) + len(e_left), extra_need), n_clusters=tr_clusters, seed=s_seed + 5)
+                left_raw = [x for x in m_cands + e_cands if x["text_key"] not in picked_tks]
+                left_clean = _dedup_near_templates(left_raw, train_shingles, nd_th)
+                spill = kmeans_diverse_sample(left_clean, min(len(left_clean), extra_need), n_clusters=tr_clusters, seed=s_seed + 5)
+                _record_shingles(spill, train_shingles)
                 for x in spill:
                     t_tier = x["cartography_tier"]
                     src = x["_final_source"]
@@ -273,15 +343,17 @@ def main() -> int:
         write_jsonl(out_dir / f"{task}_train.jsonl", task_train)
         all_train_records.extend(task_train)
 
-        # ---- 组装 Test ----
+        # ---- 组装 Test（阻止与 Train 跨拆分模板重合 + Test 内去重）----
         task_test: list[dict[str, Any]] = []
+        test_blocked: list[frozenset[str]] = list(train_shingles)
         for lb_idx, lb in enumerate(LABELS):
             s_seed = seed + 5000 + k * 100 + lb_idx * 10
             picked: list[dict[str, Any]] = []
 
-            # 1) Test 文档池内所有纯人工金标优先全量纳入
-            g_cands = te_buckets[(task, "gold", lb)]
+            # 1) Test 文档池内纯人工金标优先纳入（排除与 Train 模板近重复项）
+            g_cands = _dedup_near_templates(te_buckets[(task, "gold", lb)], test_blocked, nd_th)
             g_pick = kmeans_diverse_sample(g_cands, min(len(g_cands), te_per_cls), n_clusters=10, seed=s_seed + 1)
+            _record_shingles(g_pick, test_blocked)
             for x in g_pick:
                 used_gold_tks.add(x["text_key"])
                 picked.append(normalize_record(x, task, dom, "test", lb, "gold_human", "gold", weights["gold_human"]))
@@ -293,16 +365,21 @@ def main() -> int:
                 want_m = round(rem * te_med_r)
                 want_e = rem - want_h - want_m
 
-                h_cands = sorted(
+                h_raw = sorted(
                     te_buckets[(task, "hard", lb)],
                     key=lambda x: 0 if x["_final_source"] == "adversarial_human" else 1,
                 )
-                m_cands = te_buckets[(task, "medium", lb)]
-                e_cands = te_buckets[(task, "easy", lb)]
-
+                h_cands = _dedup_near_templates(h_raw, test_blocked, nd_th)
                 h_pick = kmeans_diverse_sample(h_cands, min(len(h_cands), want_h), n_clusters=10, seed=s_seed + 2)
+                _record_shingles(h_pick, test_blocked)
+
+                m_cands = _dedup_near_templates(te_buckets[(task, "medium", lb)], test_blocked, nd_th)
                 m_pick = kmeans_diverse_sample(m_cands, min(len(m_cands), want_m), n_clusters=10, seed=s_seed + 3)
+                _record_shingles(m_pick, test_blocked)
+
+                e_cands = _dedup_near_templates(te_buckets[(task, "easy", lb)], test_blocked, nd_th)
                 e_pick = kmeans_diverse_sample(e_cands, min(len(e_cands), want_e), n_clusters=10, seed=s_seed + 4)
+                _record_shingles(e_pick, test_blocked)
 
                 for x in h_pick:
                     src = x["_final_source"]
@@ -316,14 +393,17 @@ def main() -> int:
                 if len(picked) < te_per_cls:
                     still = te_per_cls - len(picked)
                     used_tks = {x["text_key"] for x in picked}
-                    m_left = [x for x in m_cands if x["text_key"] not in used_tks]
-                    e_left = [x for x in e_cands if x["text_key"] not in used_tks]
+                    m_left = _dedup_near_templates([x for x in m_cands if x["text_key"] not in used_tks], test_blocked, nd_th)
                     spill = kmeans_diverse_sample(m_left, min(len(m_left), still), n_clusters=8, seed=s_seed + 5)
+                    _record_shingles(spill, test_blocked)
                     for x in spill:
                         picked.append(normalize_record(x, task, dom, "test", lb, "tier3_medium", "medium", weights["tier3_medium"]))
                     if len(picked) < te_per_cls:
                         still2 = te_per_cls - len(picked)
+                        used_tks2 = {x["text_key"] for x in picked}
+                        e_left = _dedup_near_templates([x for x in e_cands if x["text_key"] not in used_tks2], test_blocked, nd_th)
                         spill2 = kmeans_diverse_sample(e_left, min(len(e_left), still2), n_clusters=8, seed=s_seed + 6)
+                        _record_shingles(spill2, test_blocked)
                         for x in spill2:
                             picked.append(normalize_record(x, task, dom, "test", lb, "tier3_easy", "easy", weights["tier3_easy"]))
 

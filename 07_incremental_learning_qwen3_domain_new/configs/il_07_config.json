@@ -238,7 +238,7 @@
     },
     "domain": {
       "title": "领域增量新版 (D1–D6, Cartography 分层 + 文档硬隔离)",
-      "data_dir": "data/domain_clean",
+      "stage05_dir": "05_incremental_learning_domain/data/domain_incremental",
       "tasks": {
         "1": {
           "name": "D1_经济与财税金融",

@@ -48,17 +48,11 @@ def load_stream_records(
     cand = I.IL07_DATA_ROOT / sub_dir / f"{stem}_{split}.jsonl"
     if cand.is_file():
         return I.read_jsonl(cand)
-    stage05_dir = cfg["streams"][stream].get("stage05_dir")
-    if stage05_dir:
-        s05 = I.PROJECT_ROOT / stage05_dir / f"{stem}_{split}.jsonl"
-        if not s05.is_file():
-            s05 = I.PROJECT_ROOT / "assets" / stage05_dir / f"{stem}_{split}.jsonl"
-        if s05.is_file():
-            return I.read_jsonl(s05)
-    if data_mode == "raw_silver":
-        clean_cand = I.IL07_DATA_ROOT / f"{stream}_clean" / f"{stem}_{split}.jsonl"
-        if clean_cand.is_file():
-            return I.read_jsonl(clean_cand)
+    s05 = I.PROJECT_ROOT / cfg["streams"][stream].get("stage05_dir", "") / f"{stem}_{split}.jsonl"
+    if not s05.is_file():
+        s05 = I.PROJECT_ROOT / "assets" / cfg["streams"][stream].get("stage05_dir", "") / f"{stem}_{split}.jsonl"
+    if s05.is_file():
+        return I.read_jsonl(s05)
     raise FileNotFoundError(f"未找到 {stream} task={task_idx} {split} 数据: {cand}")
 
 

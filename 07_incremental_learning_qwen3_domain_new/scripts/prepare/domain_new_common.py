@@ -349,3 +349,66 @@ def cohen_kappa(y1: list[str], y2: list[str], labels: tuple[str, ...] = LABELS) 
     if abs(1.0 - pe) < 1e-12:
         return 1.0
     return round((po - pe) / (1.0 - pe), 4)
+
+
+# 6 大目标域标题/发文部门强锚定关键词（用于四道领域纯度防火墙，拦截跨领域错标如《艾滋病防治条例》误入D5）
+DOMAIN_TITLE_ANCHORS: dict[str, tuple[str, ...]] = {
+    "D1_经济与财税金融": (
+        "财政", "预算", "税收", "税务", "税率", "退税", "关税", "国债", "转移支付",
+        "银行", "证券", "保险", "金融", "信贷", "外汇", "资本市场", "国企改革", "审计", "统计普查",
+    ),
+    "D2_教育": (
+        "教育", "学校", "高校", "高等学校", "大学", "中小学", "幼儿园", "学前", "义务教育",
+        "招生", "高考", "考试", "学位", "教师", "师范", "教材", "课程", "学籍", "校外培训", "留学",
+    ),
+    "D3_卫生健康与食药": (
+        "卫生", "健康", "医疗", "医院", "医师", "护士", "医改", "中医药", "妇幼", "计生", "生育",
+        "传染病", "疫情", "艾滋病", "结核病", "疫苗", "疾控", "疾病预防", "临床", "血站", "职业病",
+        "药品", "药监", "医疗器械", "食品安全", "保健食品", "化妆品", "食品药品",
+    ),
+    "D4_农业与农村": (
+        "农业", "农村", "农民", "农垦", "种植", "畜牧", "渔业", "兽医", "粮食", "种业", "种子",
+        "化肥", "农药", "农机", "农产品", "农田水利", "耕地保护", "农村土地承包", "乡村振兴", "扶贫", "脱贫",
+    ),
+    "D5_自然资源与生态环境": (
+        "自然资源", "国土", "土地管理", "生态环境", "环境保护", "环保", "排污", "污染防治",
+        "固体废物", "大气污染", "水污染", "土壤污染", "碳达峰", "碳中和", "气象", "林草", "林业",
+        "森林", "湿地", "自然保护区", "海洋", "矿产", "测绘", "地质", "水资源", "流域生态",
+    ),
+    "D6_公共安全与应急管理": (
+        "公共安全", "安全生产", "应急管理", "应急预案", "消防", "救援", "防汛", "抗旱", "防震", "减灾",
+        "救灾", "突发事件", "危化品", "危险化学品", "烟花爆竹", "矿山安全", "治安", "反恐", "禁毒", "道路交通安全",
+    ),
+}
+
+
+def detect_title_domain_conflict(r: dict[str, Any]) -> tuple[bool, str, str]:
+    """检测样本是否被标到了明显错误的领域。
+    返回: (has_conflict, suggested_task, reason)
+    """
+    assigned = str(r.get("task") or "").strip()
+    if assigned not in DOMAIN_TITLE_ANCHORS:
+        return False, "", ""
+
+    # 规则 1：若存在原始 title_domain 字段且明确指向另一目标域
+    td = str(r.get("title_domain") or "").strip()
+    if td and td in DOMAIN_TO_TASK and DOMAIN_TO_TASK[td] != assigned:
+        return True, DOMAIN_TO_TASK[td], f"title_domain={td}与所标{assigned}冲突"
+
+    # 规则 2：标题 + DocumentKey 中的标题强锚定词互检
+    title_blob = f"{r.get('Title') or ''} {r.get('DocumentKey') or ''}"
+    if not title_blob.strip():
+        return False, "", ""
+
+    hits: dict[str, list[str]] = {}
+    for task_k, kws in DOMAIN_TITLE_ANCHORS.items():
+        matched = [kw for kw in kws if kw in title_blob]
+        if matched:
+            hits[task_k] = matched
+
+    # 如果本域 0 命中，但恰好有其他域命中了强锚定词 -> 高度疑似错标（例如《艾滋病防治条例》误入 D5）
+    if assigned not in hits and hits:
+        best_other = max(hits.items(), key=lambda x: len(x[1]))
+        return True, best_other[0], f"标题命中{best_other[0]}强锚词({','.join(best_other[1][:3])})且未命中本域"
+
+    return False, "", ""

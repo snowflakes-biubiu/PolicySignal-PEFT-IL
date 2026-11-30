@@ -28,7 +28,7 @@ IL07_DATA_ROOT = IL07_ROOT / "data"
 IL07_RESULTS_ROOT = IL07_ROOT / "results"
 IL07_LOG_ROOT = IL07_ROOT / "logs"
 
-IL07_ASSETS_ROOT = PROJECT_ROOT / "assets" / "07_incremental_learning_qwen3"
+IL07_ASSETS_ROOT = PROJECT_ROOT / "assets" / "07_incremental_learning_qwen3_domain_new"
 IL07_TEACHER_ROOT = IL07_ASSETS_ROOT / "teachers"
 IL07_MODEL_ROOT = IL07_ASSETS_ROOT / "models"
 IL07_STATE_ROOT = IL07_ASSETS_ROOT / "continual_state"

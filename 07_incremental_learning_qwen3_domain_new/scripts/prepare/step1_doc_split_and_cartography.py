@@ -28,6 +28,7 @@ from domain_new_common import (
     TRAIN_DOMAINS,
     classify_cartography_bucket,
     compute_domain_specificity_scores,
+    detect_title_domain_conflict,
     load_config,
     read_jsonl,
     resolve_doc_group_id,
@@ -140,10 +141,74 @@ def main() -> int:
     all_rows = list(by_tk.values())
     print(f"[去重合并] 目标6域有效样本 {len(all_rows):,} 条（过滤跨源重复 {dup_skipped:,} 条），域外金标 {len(gold_other_domains):,} 条")
 
-    # 2. 计算 DAPT 领域专有度与 6x6 词汇重叠矩阵
+    # 2. 四道领域纯度防火墙（拦截标题冲突、同文档领域不一致与金标跨领域错标，如《艾滋病防治条例》误入 D5）
+    misassigned_audit: list[dict[str, Any]] = []
+    # 2a) 标题强锚定 + title_domain 冲突拦截（含金标，一视同仁）
+    clean_domain_rows: list[dict[str, Any]] = []
+    for r in all_rows:
+        conflict, sug_task, reason = detect_title_domain_conflict(r)
+        if conflict:
+            misassigned_audit.append({
+                "text_key": r["text_key"],
+                "is_gold": r["is_gold"],
+                "assigned_task": r["task"],
+                "suggested_task": sug_task,
+                "reason": reason,
+                "DocumentID": r.get("DocumentID", ""),
+                "Title": r.get("Title", "") or r.get("DocumentKey", ""),
+                "text_preview": r["text"][:100],
+            })
+        else:
+            clean_domain_rows.append(r)
+
+    # 2b) 同文档 (DocumentID) 多数投票一致性校验：剔除与同文档主域冲突的离群段落
+    doc_task_votes: dict[str, Counter[str]] = defaultdict(Counter)
+    for r in clean_domain_rows:
+        doc_task_votes[r["doc_group_id"]][r["task"]] += 1
+    doc_consistent_rows: list[dict[str, Any]] = []
+    for r in clean_domain_rows:
+        votes = doc_task_votes[r["doc_group_id"]]
+        if len(votes) > 1:
+            top_task, top_cnt = votes.most_common(1)[0]
+            if r["task"] != top_task and top_cnt >= 2:
+                misassigned_audit.append({
+                    "text_key": r["text_key"],
+                    "is_gold": r["is_gold"],
+                    "assigned_task": r["task"],
+                    "suggested_task": top_task,
+                    "reason": f"同文档多数投票主域为{top_task}({top_cnt}段)",
+                    "DocumentID": r.get("DocumentID", ""),
+                    "Title": r.get("Title", "") or r.get("DocumentKey", ""),
+                    "text_preview": r["text"][:100],
+                })
+                continue
+        doc_consistent_rows.append(r)
+
+    all_rows = doc_consistent_rows
+    print(f"[领域纯度防火墙] 拦截明显跨领域错标 {len(misassigned_audit):,} 条（剩余 {len(all_rows):,} 条）")
+
+    # 2c) 计算 DAPT 领域专有度与 6x6 词汇重叠矩阵
     spec_scores, overlap_matrix = compute_domain_specificity_scores(all_rows, vocab_top_k=vocab_top_k)
     for r in all_rows:
         r["domain_specificity"] = spec_scores.get(r["text_key"], 0.0)
+
+    # 2d) 对金标也执行强离群预警拦截（若与其他领域相似度明显高于本域，spec < -0.08，拦截进审计表）
+    gold_guard_rows: list[dict[str, Any]] = []
+    for r in all_rows:
+        if r["is_gold"] and float(r["domain_specificity"]) < -0.08:
+            misassigned_audit.append({
+                "text_key": r["text_key"],
+                "is_gold": True,
+                "assigned_task": r["task"],
+                "suggested_task": "REVIEW",
+                "reason": f"金标领域专有度极低({r['domain_specificity']:.4f}<-0.08，疑似跨域错标)",
+                "DocumentID": r.get("DocumentID", ""),
+                "Title": r.get("Title", "") or r.get("DocumentKey", ""),
+                "text_preview": r["text"][:100],
+            })
+            continue
+        gold_guard_rows.append(r)
+    all_rows = gold_guard_rows
 
     # 3. 领域专有度过滤（剔除各域非金标中专有度最低的通用行政套话）
     dropped_boilerplate: Counter[str] = Counter()
@@ -272,6 +337,11 @@ def main() -> int:
     write_jsonl(out_dir / "test_pool.jsonl", test_pool)
     write_jsonl(out_dir / "gold_other_domains.jsonl", gold_other_domains)
     write_jsonl(out_dir / "hard_adversarial_queue.jsonl", hard_queue)
+    write_csv(
+        out_dir / "domain_misassignment_audit.csv",
+        misassigned_audit,
+        ["text_key", "is_gold", "assigned_task", "suggested_task", "reason", "DocumentID", "Title", "text_preview"],
+    )
 
     queue_csv_rows = []
     for idx, r in enumerate(hard_queue, 1):
@@ -310,6 +380,7 @@ def main() -> int:
         "train_unique_docs": len(tr_docs),
         "test_unique_docs": len(te_docs),
         "cross_split_doc_overlap": 0,
+        "dropped_misassigned_domain_count": len(misassigned_audit),
         "dropped_boilerplate_by_task": dict(dropped_boilerplate),
         "hard_adversarial_queue_total": len(hard_queue),
         "hard_queue_by_split": dict(Counter(r["new_split"] for r in hard_queue)),
@@ -326,6 +397,7 @@ def main() -> int:
         "",
         f"- **保留总样本**：{len(kept_rows):,} 条（Train 池 `{len(train_pool):,}` / Test 池 `{len(test_pool):,}`）",
         f"- **文档级硬隔离**：Train 独立文档 `{len(tr_docs):,}` 份，Test 独立文档 `{len(te_docs):,}` 份，跨拆分重叠 **`0`** 份",
+        f"- **领域纯度防火墙**：拦截跨领域错标 `{len(misassigned_audit):,}` 条（明细见 `domain_misassignment_audit.csv`）",
         f"- **领域专有度过滤**：共剔除通用行政套话 `{sum(dropped_boilerplate.values()):,}` 条",
         f"- **导出双强对抗标注队列**：共 **`{len(hard_queue):,}`** 条（`test={summary['hard_queue_by_split'].get('test', 0)}`, `train={summary['hard_queue_by_split'].get('train', 0)}`）",
         "",
